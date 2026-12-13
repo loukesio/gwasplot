@@ -81,7 +81,8 @@
 #'   `NULL`. Applied per trait.
 #' @param label Logical; label highlighted markers (default `TRUE`).
 #' @param label_by Column for labels, `"gene"` (default) or `"SNP"`.
-#' @param colors Optional vector of ring colours (one per trait). Recycled /
+#' @param colors Optional vector of ring colours (one per trait). With a
+#'   single trait and two or more colours, they alternate by chromosome. Recycled /
 #'   truncated as needed; defaults to a built-in palette.
 #' @param highlight_color Colour for highlighted markers and labels.
 #' @param ideogram Logical; draw a central chromosome colour band (default
@@ -90,6 +91,11 @@
 #' @param shared_scale Logical; if `TRUE` (default) all rings share one
 #'   \eqn{-\log_{10}(P)} scale so ring heights are comparable. If `FALSE` each
 #'   ring is scaled to its own maximum.
+#' @param ymax Optional cap on the \eqn{-\log_{10}(P)} scale of the rings.
+#'   One very strong locus (for example FTO in a body-mass GWAS, at
+#'   \eqn{-\log_{10}(P) \approx 158}) otherwise squeezes every other signal
+#'   into the bottom of the ring. Markers above the cap are drawn at the ring
+#'   edge as triangles, so they are not mistaken for values at the cap.
 #' @param r_inner Innermost radius of the ring stack (0-1); the space inside is
 #'   used for the ideogram and labels.
 #' @param ring_gap Radial gap between adjacent rings (0-1).
@@ -128,6 +134,7 @@ gwas_circular <- function(data,
                           point_size = 0.9,
                           point_alpha = 0.85,
                           shared_scale = TRUE,
+                          ymax = NULL,
                           r_inner = 0.38,
                           ring_gap = 0.035,
                           interactive = FALSE,
@@ -184,6 +191,11 @@ gwas_circular <- function(data,
     }, numeric(1))
   }
   ring_max <- ring_max * 1.05
+  if (!is.null(ymax)) {
+    stopifnot(is.numeric(ymax), length(ymax) == 1L, ymax > 0)
+    ring_max[] <- ymax
+  }
+  prepped$.capped <- prepped$neg_log10_p > ring_max[prepped$.trait]
 
   # Per-row radius from its ring band.
   inner_v <- vapply(prepped$.trait, function(t) ring_geo[[t]]$inner, numeric(1))
@@ -198,6 +210,15 @@ gwas_circular <- function(data,
   pal <- colors %||% c("#2f5c8f", "#1f9e89", "#b5651d", "#7b3f9e",
                        "#c94c4c", "#4c7bc9")
   ring_cols <- stats::setNames(rep(pal, length.out = n_ring), traits)
+
+  # One trait and two or more colours: alternate them by chromosome, as in
+  # gwas_manhattan(). Several traits keep one colour per ring.
+  prepped$.col <- prepped$.trait
+  if (n_ring == 1L && !is.null(colors) && length(colors) >= 2L) {
+    chr_i <- match(as.character(prepped$CHR), rownames(chr_ang))
+    prepped$.col <- paste0(".chr", (chr_i - 1L) %% length(colors) + 1L)
+    ring_cols <- stats::setNames(colors, paste0(".chr", seq_along(colors)))
+  }
 
   # --- Build the plot -------------------------------------------------------
   p <- ggplot2::ggplot()
@@ -231,12 +252,14 @@ gwas_circular <- function(data,
   # Data points, coloured by ring/trait.
   p <- p + .point_geom(
     plan$base_interactive,
-    ggplot2::aes(x = .data$x, y = .data$y, colour = .data$.trait,
+    ggplot2::aes(x = .data$x, y = .data$y, colour = .data$.col,
                  tooltip = .data$.tooltip, data_id = .data$SNP),
     data = prepped,
-    size = point_size, alpha = point_alpha, raster = plan$base_raster
+    size = point_size, alpha = point_alpha, raster = plan$base_raster,
+    pixels = c(2200, 2200)
   ) +
-    ggplot2::scale_colour_manual(values = ring_cols, breaks = traits,
+    ggplot2::scale_colour_manual(values = ring_cols,
+                                 breaks = intersect(traits, names(ring_cols)),
                                  name = NULL)
 
   # Central chromosome ideogram band.
@@ -263,7 +286,8 @@ gwas_circular <- function(data,
   )
   p <- p + ggplot2::geom_text(
     data = chr_lab, ggplot2::aes(x = .data$x, y = .data$y, label = .data$label),
-    size = 2.7, colour = "grey30"
+    size = 2.7, colour = "grey30",
+    family = getOption("gwasplot.family", "")
   )
 
   # Highlighted markers + labels.
@@ -274,10 +298,14 @@ gwas_circular <- function(data,
       p <- p + .point_geom(
         plan$highlight_interactive,
         ggplot2::aes(x = .data$x, y = .data$y,
-                     tooltip = .data$.tooltip, data_id = .data$SNP),
+                     tooltip = .data$.tooltip, data_id = .data$SNP,
+                     shape = .data$.capped),
         data = hits,
-        colour = highlight_color, size = point_size * 2.2, alpha = 0.95
-      )
+        colour = highlight_color, fill = highlight_color,
+        size = point_size * 2.2, alpha = 0.95
+      ) +
+        ggplot2::scale_shape_manual(values = c(`FALSE` = 16, `TRUE` = 17),
+                                    guide = "none")
       if (isTRUE(label)) {
         lab_col <- if (label_by == "gene" && "gene" %in% names(hits)) "gene" else "SNP"
         hits$.label <- hits[[lab_col]]
@@ -289,7 +317,8 @@ gwas_circular <- function(data,
   p <- p +
     ggplot2::coord_fixed(clip = "off") +
     ggplot2::labs(title = title, subtitle = subtitle) +
-    ggplot2::theme_void(base_size = 12) +
+    ggplot2::theme_void(base_size = 12,
+                        base_family = getOption("gwasplot.family", "")) +
     ggplot2::theme(
       legend.position = if (n_ring > 1) "right" else "none",
       plot.title = ggplot2::element_text(face = "bold", hjust = 0.5),

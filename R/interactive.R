@@ -24,7 +24,12 @@
 # `mapping` may include the `tooltip`/`data_id` aesthetics; they are stripped
 # for the non-interactive geoms. `size` is translated to scattermore's
 # `pointsize` for the raster path.
-.point_geom <- function(interactive, mapping, ..., raster = FALSE) {
+# `pixels` is the raster grid (width, height). scattermore's own default,
+# 512 x 512, is stretched to the panel when saved, so on a wide Manhattan plot
+# each pixel became a visible horizontal dash. The grid is now sized for print
+# and can be changed with options(gwasplot.raster_pixels = c(w, h)).
+.point_geom <- function(interactive, mapping, ..., raster = FALSE,
+                        pixels = c(3000, 1250)) {
   if (isTRUE(interactive) && requireNamespace("ggiraph", quietly = TRUE)) {
     return(ggiraph::geom_point_interactive(mapping = mapping, ...))
   }
@@ -32,10 +37,15 @@
   mapping[["data_id"]] <- NULL
   if (isTRUE(raster) && requireNamespace("scattermore", quietly = TRUE)) {
     dots <- list(...)
-    ps <- if (!is.null(dots$size)) max(1, round(dots$size * 2)) else 1
+    px <- getOption("gwasplot.raster_pixels", pixels)
+    # Point size in raster pixels: scale with the grid so a dot keeps about
+    # the size of its vector equivalent (ggplot2 size 1 ~ 1/360 of the width).
+    size <- if (!is.null(dots$size)) dots$size else 1
+    ps <- max(1, size * px[1] / 600)
     dots$size <- NULL
     return(do.call(scattermore::geom_scattermore,
-                   c(list(mapping = mapping, pointsize = ps), dots)))
+                   c(list(mapping = mapping, pointsize = ps,
+                          pixels = px), dots)))
   }
   ggplot2::geom_point(mapping = mapping, ...)
 }

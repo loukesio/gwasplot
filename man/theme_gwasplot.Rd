@@ -4,12 +4,14 @@
 \alias{theme_gwasplot}
 \title{A clean theme for gwasplot figures}
 \usage{
-theme_gwasplot(base_size = 12, base_family = "")
+theme_gwasplot(base_size = 12, base_family = getOption("gwasplot.family", ""))
 }
 \arguments{
 \item{base_size}{Base font size, passed to \code{\link[ggplot2:ggtheme]{ggplot2::theme_minimal()}}.}
 
-\item{base_family}{Base font family.}
+\item{base_family}{Base font family. Defaults to the option
+\code{gwasplot.family}, so \code{options(gwasplot.family = "Roboto Condensed")}
+sets the font of every gwasplot figure, including point labels.}
 }
 \value{
 A ggplot2 theme object.

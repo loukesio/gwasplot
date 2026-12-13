@@ -5,7 +5,9 @@
 #' default in [gwas_manhattan()]; add or override it like any ggplot2 theme.
 #'
 #' @param base_size Base font size, passed to [ggplot2::theme_minimal()].
-#' @param base_family Base font family.
+#' @param base_family Base font family. Defaults to the option
+#'   `gwasplot.family`, so `options(gwasplot.family = "Roboto Condensed")`
+#'   sets the font of every gwasplot figure, including point labels.
 #'
 #' @return A ggplot2 theme object.
 #' @export
@@ -13,7 +15,8 @@
 #' @examples
 #' library(ggplot2)
 #' ggplot(mtcars, aes(wt, mpg)) + geom_point() + theme_gwasplot()
-theme_gwasplot <- function(base_size = 12, base_family = "") {
+theme_gwasplot <- function(base_size = 12,
+                           base_family = getOption("gwasplot.family", "")) {
   ggplot2::theme_minimal(base_size = base_size, base_family = base_family) +
     ggplot2::theme(
       panel.grid.major.x = ggplot2::element_blank(),

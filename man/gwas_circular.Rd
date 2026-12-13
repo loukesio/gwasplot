@@ -17,6 +17,7 @@ gwas_circular(
   point_size = 0.9,
   point_alpha = 0.85,
   shared_scale = TRUE,
+  ymax = NULL,
   r_inner = 0.38,
   ring_gap = 0.035,
   interactive = FALSE,
@@ -58,6 +59,12 @@ truncated as needed; defaults to a built-in palette.}
 \item{shared_scale}{Logical; if \code{TRUE} (default) all rings share one
 \eqn{-\log_{10}(P)} scale so ring heights are comparable. If \code{FALSE} each
 ring is scaled to its own maximum.}
+
+\item{ymax}{Optional cap on the \eqn{-\log_{10}(P)} scale of the rings.
+One very strong locus (for example FTO in a body-mass GWAS, at
+\eqn{-\log_{10}(P) \approx 158}) otherwise squeezes every other signal
+into the bottom of the ring. Markers above the cap are drawn at the ring
+edge as triangles, so they are not mistaken for values at the cap.}
 
 \item{r_inner}{Innermost radius of the ring stack (0-1); the space inside is
 used for the ideogram and labels.}

@@ -8,15 +8,17 @@
       data = hits,
       ggplot2::aes(x = .data[[xcol]], y = .data[[ycol]], label = .data$.label),
       colour = colour, size = 3, fontface = "bold",
+      family = getOption("gwasplot.family", ""),
       min.segment.length = 0, max.overlaps = Inf,
       segment.colour = "grey60", segment.size = 0.3,
-      box.padding = 0.4, seed = 1
+      box.padding = 0.5, point.padding = 0.4, seed = 1
     )
   } else {
     ggplot2::geom_text(
       data = hits,
       ggplot2::aes(x = .data[[xcol]], y = .data[[ycol]], label = .data$.label),
       colour = colour, size = 3, fontface = "bold",
+      family = getOption("gwasplot.family", ""),
       vjust = -0.8, check_overlap = TRUE
     )
   }
