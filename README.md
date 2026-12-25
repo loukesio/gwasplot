@@ -1,4 +1,4 @@
-# gwasplot <img src="man/figures/logo.png" align="right" width="400" alt="gwasplot logo: a white hexagon with a painted city skyline that is also a Manhattan plot; the tallest tower crosses a dashed line">
+# gwasplot <img src="man/figures/logo.png" align="right" width="400" alt="gwasplot logo: a black hexagon with paint-splash towers in yellow, blue and red, like a Manhattan plot; the tallest crosses a dashed line and wears a crown">
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/loukesio/gwasplot/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/loukesio/gwasplot/actions/workflows/R-CMD-check.yaml)
@@ -492,6 +492,6 @@ Body mass index data: GIANT consortium, Locke et al. (2015), *Nature* 518,
 [Byrska-Bishop et al. (2022)](https://doi.org/10.1016/j.cell.2022.08.004). Genes: Ensembl.
 
 Logo: inspired by the New York artist [Jean-Michel Basquiat](https://en.wikipedia.org/wiki/Jean-Michel_Basquiat),
-with the skyline of Manhattan standing in for a Manhattan plot.
+with splashes of paint as the towers of a Manhattan plot.
 
 MIT © gwasplot authors
