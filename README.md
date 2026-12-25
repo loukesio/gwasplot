@@ -3,136 +3,160 @@
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/loukesio/gwasplot/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/loukesio/gwasplot/actions/workflows/R-CMD-check.yaml)
 [![pkgdown](https://github.com/loukesio/gwasplot/actions/workflows/pkgdown.yaml/badge.svg)](https://github.com/loukesio/gwasplot/actions/workflows/pkgdown.yaml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE.md)
 <!-- badges: end -->
 
-📖 **Documentation & vignette:** <https://loukesio.github.io/gwasplot/>
+**gwasplot** turns a table of GWAS results into Manhattan, regional and circular
+plots where the signal is easy to see: the genome in grey, everything above the
+significance line in colour, and one label per locus. Every static plot is a
+ggplot, so you can keep adding layers, labels and themes.
 
-![Manhattan plot](man/figures/manhattan.png)
+![Manhattan plot of body mass index: grey dots along chromosomes 1 to 22, with SNPs above a dashed line at 5e-8 in magenta. The tallest tower, FTO on chromosome 16, reaches about 158; MC4R, TMEM18, GNPDA2, SEC16B and TFAP2B are also named.](man/figures/manhattan.png)
 
-**gwasplot** is a [ggplot2](https://ggplot2.tidyverse.org)-based toolkit for
-visualising genome-wide association study (GWAS) results. It aims to make it
-easy to produce publication-ready *and* interactive figures:
+## Install
 
-- **Linear Manhattan plots** across the genome, with alternating chromosome
-  colours and genome-wide / suggestive significance thresholds.
-- **Per-chromosome plots** to zoom into a region of interest.
-- **Circular (CMplot-style) plots** with support for **multiple concentric
-  trait rings**.
-- **Easy top-marker highlighting** — by threshold, top-N, or named SNPs/genes,
-  with automatic labelling.
-- **Interactive versions** via [ggiraph](https://davidgohel.github.io/ggiraph/)
-  (hover tooltips showing SNP, gene, chromosome, position and p-value).
-- **Companion tables** of the top hits via [gt](https://gt.rstudio.com), in the
-  spirit of [ggvolc](https://github.com/loukesio/ggvolc).
+```r
+# install.packages("pak")
+pak::pak("loukesio/gwasplot")
+```
 
-> **Status:** early development, but all the core pieces work: the data
-> contract (`validate_gwas()`), the Manhattan, single-chromosome and multi-ring
-> circular plots, interactive versions via `ggiraph`, and the `gt` top-hits
-> table. A vignette and further polish are next.
+## Start with one line
 
-## Quick start
+The package ships with real results for body mass index
+([Locke et al. 2015](https://doi.org/10.1038/nature14177)), thinned to 58,406 SNPs.
 
 ```r
 library(gwasplot)
-data(gwas_example)   # single trait
-data(gwas_multi)     # three traits, for circular rings
 
-# Manhattan plot, highlighting the top 6 markers
-gwas_manhattan(gwas_example, highlight = highlight_top(top_n = 6))
+gwas_manhattan(gwas_bmi)
+```
 
-# Zoom into a single chromosome
-gwas_chromosome(gwas_example, chr = 1, highlight = highlight_top(top_n = 3))
+![The same Manhattan plot without title or gene names.](man/figures/manhattan-quick.png)
 
-# Circular plot with one concentric ring per trait
+Without any settings you get:
+
+- SNPs that pass 5 × 10⁻⁸ in colour, and the rest in two greys by chromosome;
+- a larger, ringed dot on the **lead SNP** of each locus, the strongest within 500 kb;
+- the threshold written next to its line.
+
+## Name the loci that matter
+
+`highlight_top()` chooses what to label. This is the code for the figure at the top:
+
+```r
+six <- highlight_top(genes = c("FTO", "MC4R", "TMEM18",
+                               "GNPDA2", "SEC16B", "TFAP2B"))
+
+gwas_manhattan(
+  gwas_bmi,
+  highlight = six,
+  label_by  = "both",   # gene name and SNP id
+  title     = "Dozens of loci are linked to body mass index, and FTO towers over them",
+  subtitle  = "Each dot is one SNP. Coloured dots pass the dashed line; ringed dots lead their locus."
+)
+```
+
+| To label | Use |
+|---|---|
+| the six strongest loci | `highlight_top(top_n = 6)` |
+| every locus above the line | `highlight_top(threshold = 5e-8)` |
+| the best locus on each chromosome | `highlight_top(top_n = 1, by = "CHR")` |
+| SNPs or genes you choose | `highlight_top(snps = "rs1421085", genes = "MC4R")` |
+
+`top_n` counts loci, not SNPs, so six labels never pile up on one peak. Loci are
+separated by distance (`window = 5e5`), not by linkage disequilibrium.
+
+## Zoom into one locus
+
+```r
+gwas_chromosome(
+  gwas_bmi, chr = 16, xlim = c(53.2e6, 54.4e6),
+  highlight = highlight_top(genes = "FTO"), label_by = "both",
+  title = "The FTO signal is one narrow block"
+)
+```
+
+![Regional plot of chromosome 16 from 53.2 to 54.4 Mb. Magenta SNPs form one narrow tower near 53.8 Mb, topped by rs1421085 at FTO.](man/figures/chromosome.png)
+
+## Go around a circle
+
+One strong locus can flatten all the others. `ymax` caps the scale, and anything
+beyond it becomes a triangle at the edge.
+
+```r
+gwas_circular(gwas_bmi, ymax = 60, highlight = six)
+```
+
+<img src="man/figures/circular-single.png" width="620" alt="Circular Manhattan plot of body mass index. Magenta towers rise outwards from a grey ring of chromosomes; FTO is a triangle at the outer edge because it exceeds the cap of 60.">
+
+With a `trait` column, each trait gets its own ring and colour:
+
+```r
 gwas_circular(gwas_multi, highlight = highlight_top(top_n = 1, by = "trait"))
 ```
 
-### Zoom into a single chromosome
+<img src="man/figures/circular-multi.png" width="660" alt="Circular plot with three rings, one per simulated trait. Each ring has a pale background, a dashed threshold and full-colour peaks, with the strongest locus per trait named.">
 
-![Single chromosome](man/figures/chromosome.png)
+`gwas_multi` is simulated.
 
-## Circular plots (CMplot-style, multiple rings)
+## Make a matching table
 
-`gwas_circular()` arranges the chromosomes once around a circle and draws each
-trait as its own concentric ring (outermost = first trait).
-
-![Circular multi-trait](man/figures/circular-multi.png)
-
-More variations — per-ring scaling, custom colours, a two-trait comparison, and
-the single-trait collapse:
-
-| | |
-|---|---|
-| ![Per-ring scaling](man/figures/circular-perring.png) | ![Custom colours](man/figures/circular-custom.png) |
-| ![Two-trait comparison](man/figures/circular-two.png) | ![Single trait](man/figures/circular-single.png) |
-
-Useful options: `shared_scale = FALSE` (scale each ring to its own maximum),
-`ideogram = FALSE` (drop the central chromosome band), `colors` (one colour per
-ring), and `label = FALSE` (recommended when highlighting many markers).
-
-## Interactive plots
-
-Any plot becomes an interactive `ggiraph` widget with `interactive = TRUE` —
-hover a point to see its SNP, gene, chromosome, position and p-value:
+`gwas_table()` takes the same `highlight` as the plots, so the figure and the
+table always agree. `gwas_top()` returns the same rows as a plain tibble.
 
 ```r
-gwas_manhattan(gwas_example, highlight = highlight_top(top_n = 6),
-               interactive = TRUE)
-gwas_circular(gwas_multi, interactive = TRUE)
+gwas_table(gwas_bmi, highlight = highlight_top(top_n = 8),
+           title = "Eight strongest loci for body mass index")
 ```
 
-## Top-markers table
+<img src="man/figures/table.png" width="480" alt="Table of the eight strongest loci with SNP, gene, chromosome, position and p-value, led by rs1421085 at FTO.">
 
-`gwas_table()` builds a publication-ready `gt` table of the top hits (and
-`gwas_top()` returns the same selection as a plain tibble). Because it shares
-the `highlight_top()` selection logic with the plots, a table and a figure
-always agree:
+## Hover, or plot millions of SNPs
 
 ```r
-gwas_table(gwas_example, highlight = highlight_top(top_n = 8),
-           title = "Top GWAS hits")
+# Hover for SNP, gene, position and p-value (needs ggiraph)
+gwas_manhattan(gwas_example, interactive = TRUE)
+
+# Draw the background as one bitmap; significant SNPs stay sharp (needs scattermore)
+gwas_manhattan(my_gwas, big_data = TRUE)
+
+# Both: only the significant and highlighted SNPs respond to the mouse
+gwas_manhattan(my_gwas, big_data = TRUE, interactive = TRUE)
 ```
 
-![Top-hits table](man/figures/table.png)
+Try the interactive plots in the
+[Get started guide](https://loukesio.github.io/gwasplot/articles/gwasplot.html).
 
-## Installation
+## Use your own data
+
+You need a chromosome, a position and a p-value for each SNP. Common column
+names such as `BP`, `chrom` or `pvalue` are recognised. For others, say which is which:
 
 ```r
-# install.packages("devtools")
-devtools::install_github("loukesio/gwasplot")
+my_gwas <- validate_gwas(results, chr = "chromosome_id", p = "P_BOLT_LMM")
 ```
 
-## The data contract
+Optional columns: a SNP id, `gene` for labels and `trait` for rings.
 
-Every plotting function expects a tidy GWAS data frame. `validate_gwas()`
-standardises one for you — it auto-detects common column names (e.g. `BP` →
-`POS`, `pvalue` → `P`) and returns a clean tibble with `SNP`, `CHR`, `POS`, `P`
-(plus optional `gene` and `trait`).
+## Change the look
 
 ```r
-library(gwasplot)
+gwas_manhattan(gwas_bmi,
+               colors = c("#7A8FA6", "#BFCBD8"),   # chromosome shades
+               significant_color = "#013D5A",      # above the line
+               highlight_color = "#B26A00",        # highlighted loci
+               suggestive = 1e-5)                  # add a second line
 
-df <- data.frame(
-  marker = c("rs1", "rs2", "rs3"),
-  chrom  = c(1, 1, 2),
-  bp     = c(100, 200, 150),
-  pvalue = c(1e-8, 0.2, 3e-3)
-)
-
-validate_gwas(df)
+options(gwasplot.family = "Roboto Condensed")      # one font for every plot
 ```
 
-You can override detection explicitly, e.g. `validate_gwas(df, p = "P_BOLT_LMM")`.
+## More
 
-## Example data
+- [Documentation](https://loukesio.github.io/gwasplot/) and [changes](NEWS.md)
+- [Report a problem](https://github.com/loukesio/gwasplot/issues)
+- [ggvolc](https://github.com/loukesio/ggvolc), the sister package for volcano plots
 
-Two simulated datasets ship with the package:
-
-```r
-data(gwas_example)  # single trait, 22 chromosomes
-data(gwas_multi)    # three traits, for multi-ring circular plots
-```
-
-## License
+Body mass index data: GIANT consortium, Locke et al. (2015), *Nature* 518,
+197–206, GWAS Catalog GCST002783.
 
 MIT © gwasplot authors

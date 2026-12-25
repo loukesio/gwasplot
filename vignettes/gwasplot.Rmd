@@ -45,23 +45,26 @@ validate_gwas(raw)
 ```
 
 All the plotting functions call `validate_gwas()` internally, so you can pass
-raw data directly. Two simulated datasets ship with the package:
+raw data directly. Three datasets ship with the package:
+
+* `gwas_bmi`: real results for body mass index (Locke et al. 2015), thinned;
+* `gwas_example`: one simulated trait;
+* `gwas_multi`: three simulated traits.
 
 ```{r}
-data(gwas_example)  # single trait, 22 chromosomes
-data(gwas_multi)    # three traits: height, bmi, glucose
-gwas_example
+gwas_bmi
 ```
 
 ## Manhattan plot
 
-```{r manhattan}
-gwas_manhattan(gwas_example)
+```{r manhattan, fig.alt = "Manhattan plot of body mass index with significant SNPs in magenta above a dashed line and the rest in grey."}
+gwas_manhattan(gwas_bmi)
 ```
 
-Chromosomes are laid end-to-end with alternating colour bands; the solid line
-is the genome-wide threshold (`5e-8`) and the dashed line is the suggestive
-threshold (`1e-5`).
+Chromosomes are laid end-to-end in two alternating greys. Every SNP above the
+dashed genome-wide line (`5e-8`) is coloured, and the larger ringed dots are
+lead SNPs: the strongest SNP within 500 kb. Add a second, dotted line with
+`suggestive = 1e-5`.
 
 ## Highlighting top markers
 
@@ -70,21 +73,27 @@ the table, so a figure and its table always agree. Combine any of `top_n`,
 `threshold`, `snps`, `genes`, and `by`:
 
 ```{r manhattan-highlight}
-gwas_manhattan(gwas_example, highlight = highlight_top(top_n = 6))
+gwas_manhattan(gwas_bmi, highlight = highlight_top(top_n = 6),
+               label_by = "both",
+               title = "FTO towers over the other body mass index loci")
 ```
+
+`top_n` counts loci: only the strongest SNP within `window` (500 kb) is taken.
+Set `window = NULL` to count every SNP.
 
 `by` groups before taking `top_n` --- for example, the lead SNP on every
 chromosome:
 
 ```{r manhattan-bychr}
 gwas_manhattan(gwas_example, highlight = highlight_top(top_n = 1, by = "CHR"),
-               label = FALSE)
+               label = FALSE, highlight_color = "#013D5A")
 ```
 
 ## Zooming into one chromosome
 
 ```{r chromosome, fig.width = 7}
-gwas_chromosome(gwas_example, chr = 1, highlight = highlight_top(top_n = 3))
+gwas_chromosome(gwas_bmi, chr = 16, xlim = c(53.2e6, 54.4e6),
+                highlight = highlight_top(genes = "FTO"), label_by = "both")
 ```
 
 ## Circular plots with multiple rings
@@ -101,6 +110,7 @@ Useful options:
 
 * `shared_scale = FALSE` scales each ring to its own maximum (peaks fill the
   ring) instead of a common scale.
+* `ymax` caps the scale; markers beyond it become triangles at the edge.
 * `ideogram = FALSE` drops the central chromosome band.
 * `colors` sets one colour per ring.
 
@@ -112,11 +122,10 @@ gwas_circular(gwas_multi, shared_scale = FALSE, ideogram = FALSE,
 A single-trait frame collapses to one ring automatically:
 
 ```{r circular-single, fig.width = 6.5, fig.height = 6.5}
-gwas_circular(gwas_example, highlight = highlight_top(top_n = 1, by = "CHR"))
+gwas_circular(gwas_bmi, ymax = 60, highlight = highlight_top(top_n = 6))
 ```
 
-> **Tip.** When you highlight many markers (e.g. every genome-wide hit via a
-> `threshold`), set `label = FALSE` to avoid a wall of overlapping labels.
+> **Tip.** When you highlight many loci (e.g. all of them via a `threshold`), set `label = FALSE` to avoid a wall of overlapping labels.
 
 ## Interactive plots
 
@@ -161,8 +170,8 @@ gwas_circular(demo, highlight = highlight_top(top_n = 1, by = "trait"),
 Zooming into a region and hovering is a quick way to inspect a locus:
 
 ```{r int-chrom, eval = requireNamespace("ggiraph", quietly = TRUE), fig.width = 7}
-gwas_chromosome(gwas_example, chr = 1, highlight = highlight_top(top_n = 3),
-                interactive = TRUE)
+gwas_chromosome(gwas_bmi, chr = 16, xlim = c(53.2e6, 54.4e6),
+                highlight = highlight_top(genes = "FTO"), interactive = TRUE)
 ```
 
 ## Very large studies (millions of SNPs)
@@ -174,15 +183,16 @@ ggplot2 (one grob per point) and browsers (one SVG node per point). Set
 * the dense **background is rasterised** into a bitmap layer (via
   [scattermore](https://github.com/exaexa/scattermore)) --- *all* points are
   kept, but render time and file size stay bounded;
-* the **significance lines and highlighted markers stay crisp vectors** on top;
-* when combined with `interactive = TRUE`, only the **highlighted markers**
-  become an interactive layer (they are the only points worth hovering), so the
+* the **significance line, significant markers and labels stay crisp vectors**
+  on top;
+* when combined with `interactive = TRUE`, only the **significant and
+  highlighted markers** become interactive (the points worth hovering), so the
   widget never has to hold millions of nodes.
 
 Here is a real example. `huge` has about a quarter of a million SNPs; on your
 own data you would simply pass a much larger frame. Because the background is a
 bitmap, the figure renders almost instantly and stays a small PNG even though
-every point is drawn --- the ten strongest markers sit on top as crisp,
+every point is drawn --- the ten strongest loci sit on top as crisp,
 labelled vector points.
 
 ```{r big-data, fig.width = 8, fig.height = 4.2}
@@ -192,7 +202,7 @@ gwas_manhattan(huge, big_data = TRUE, highlight = highlight_top(top_n = 10))
 ```
 
 For an interactive version, add `interactive = TRUE`: the background stays a
-raster while only the highlighted markers carry tooltips, so the widget never
+raster while only significant and highlighted markers carry tooltips, so the widget never
 has to hold millions of nodes.
 
 ```{r big-data-int, eval = FALSE}
@@ -200,8 +210,7 @@ gwas_manhattan(huge, big_data = TRUE, interactive = TRUE,
                highlight = highlight_top(top_n = 10))
 ```
 
-`big_data = FALSE` (the default) leaves the ordinary vector plot completely
-unchanged. If you would rather reduce the data yourself --- for a table, or to
+`big_data = FALSE` (the default) draws every point as a vector. If you would rather reduce the data yourself --- for a table, or to
 pass a smaller frame around --- [thin_gwas()] keeps every hit and grid-samples
 the null background down to a target size:
 
@@ -218,12 +227,12 @@ thousands separators, p-values in scientific notation, and a colour-scaled
 $-\log_{10}(P)$ column.
 
 ```{r top}
-gwas_top(gwas_example, highlight = highlight_top(top_n = 5))
+gwas_top(gwas_bmi, highlight = highlight_top(top_n = 5))
 ```
 
 ```{r table, eval = requireNamespace("gt", quietly = TRUE)}
-gwas_table(gwas_example, highlight = highlight_top(top_n = 8),
-           title = "Top GWAS hits")
+gwas_table(gwas_bmi, highlight = highlight_top(top_n = 8),
+           title = "Eight strongest loci for body mass index")
 ```
 
 Because the table and the plot share `highlight_top()`, you can highlight the
@@ -231,6 +240,6 @@ same markers in both:
 
 ```{r paired, eval = FALSE}
 hl <- highlight_top(top_n = 8)
-gwas_manhattan(gwas_example, highlight = hl)   # figure
-gwas_table(gwas_example, highlight = hl)        # matching table
+gwas_manhattan(gwas_bmi, highlight = hl)   # figure
+gwas_table(gwas_bmi, highlight = hl)       # matching table
 ```

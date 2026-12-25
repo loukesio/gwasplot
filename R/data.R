@@ -1,3 +1,29 @@
+#' Body mass index GWAS (GIANT, 2015)
+#'
+#' Real association results for body mass index from the GIANT consortium's
+#' meta-analysis of up to 339,224 people. The table is thinned for plotting:
+#' it keeps every SNP with `P < 0.001`, about a quarter of those between 0.001
+#' and 0.01, and about 1% of the rest. All 2,042 genome-wide significant
+#' autosomal SNPs are present.
+#'
+#' Because weak associations were thinned, do not use this table for Q-Q
+#' plots, genomic inflation or any other statistic that needs all p-values.
+#'
+#' @format A [tibble][tibble::tibble] with 58,406 rows, one per SNP:
+#' \describe{
+#'   \item{SNP}{rs identifier (character).}
+#'   \item{CHR}{Chromosome 1 to 22 (factor in genomic order).}
+#'   \item{POS}{Base-pair position on GRCh38 (numeric).}
+#'   \item{P}{Association p-value (numeric).}
+#'   \item{gene}{Gene usually named for the locus, for six well-known lead
+#'     SNPs; `NA` for all others. A nearby gene is not proof of a causal gene.}
+#' }
+#' @source Locke AE, Kahali B, Berndt SI, et al. (2015). Genetic studies of
+#'   body mass index yield new insights for obesity biology. *Nature* 518,
+#'   197-206. \doi{10.1038/nature14177}. GWAS Catalog accession GCST002783. See
+#'   `data-raw/gwas_bmi.R` for the preparation.
+"gwas_bmi"
+
 #' Example single-trait GWAS results
 #'
 #' A simulated genome-wide association study over 22 chromosomes with a uniform
@@ -10,7 +36,7 @@
 #'   \item{CHR}{Chromosome, an ordered factor in natural genomic order.}
 #'   \item{POS}{Base-pair position within the chromosome (numeric).}
 #'   \item{P}{Association p-value (numeric, in (0, 1]).}
-#'   \item{gene}{Nearest-gene label (character).}
+#'   \item{gene}{Made-up gene name, one per 250 kb (character).}
 #' }
 #' @source Simulated with [simulate_gwas()].
 "gwas_example"
@@ -28,7 +54,7 @@
 #'   \item{CHR}{Chromosome, an ordered factor in natural genomic order.}
 #'   \item{POS}{Base-pair position within the chromosome (numeric).}
 #'   \item{P}{Association p-value (numeric, in (0, 1]).}
-#'   \item{gene}{Nearest-gene label (character).}
+#'   \item{gene}{Made-up gene name, one per 250 kb (character).}
 #'   \item{trait}{Trait / phenotype name (character): one of `"height"`,
 #'     `"bmi"`, `"glucose"`.}
 #' }

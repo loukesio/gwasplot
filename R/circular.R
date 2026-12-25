@@ -19,6 +19,13 @@
   )
 }
 
+# Mix colours with white; amount 0 keeps the colour, 1 gives white.
+.tint <- function(cols, amount) {
+  m <- grDevices::col2rgb(cols)
+  m <- m + (255 - m) * amount
+  grDevices::rgb(m[1, ], m[2, ], m[3, ], maxColorValue = 255)
+}
+
 #' Compute shared circular genome coordinates
 #'
 #' Lays every chromosome around a circle once (shared angular axis across all
@@ -78,13 +85,20 @@
 #' @param threshold Genome-wide significance p-value drawn as a ring per trait
 #'   (default `5e-8`; `NULL` to omit).
 #' @param highlight A [highlight_top()] spec, a single number (`top_n`), or
-#'   `NULL`. Applied per trait.
+#'   `NULL`. Use `by = "trait"` in the spec to pick `top_n` per ring.
 #' @param label Logical; label highlighted markers (default `TRUE`).
-#' @param label_by Column for labels, `"gene"` (default) or `"SNP"`.
+#' @param label_by Text for labels: `"gene"` (default; the SNP id where no gene
+#'   is named), `"SNP"` or `"both"`.
 #' @param colors Optional vector of ring colours (one per trait). With a
 #'   single trait and two or more colours, they alternate by chromosome. Recycled /
 #'   truncated as needed; defaults to a built-in palette.
-#' @param highlight_color Colour for highlighted markers and labels.
+#' @param highlight_color Colour for highlighted markers. By default they keep
+#'   the colour of their ring's significant markers.
+#' @param significant_color Colour for markers that pass `threshold` in a
+#'   single-ring plot. With several rings, significant markers take the ring's
+#'   colour and the background a pale tint of it. `NULL` turns this off.
+#' @param lead_window Distance in base pairs that separates two loci; see
+#'   [gwas_manhattan()].
 #' @param ideogram Logical; draw a central chromosome colour band (default
 #'   `TRUE`).
 #' @param point_size,point_alpha Size and alpha of points.
@@ -127,12 +141,12 @@ gwas_circular <- function(data,
                           threshold = 5e-8,
                           highlight = NULL,
                           label = TRUE,
-                          label_by = c("gene", "SNP"),
+                          label_by = c("gene", "SNP", "both"),
                           colors = NULL,
-                          highlight_color = "#d1422f",
+                          highlight_color = NULL,
                           ideogram = TRUE,
-                          point_size = 0.9,
-                          point_alpha = 0.85,
+                          point_size = NULL,
+                          point_alpha = 1,
                           shared_scale = TRUE,
                           ymax = NULL,
                           r_inner = 0.38,
@@ -142,7 +156,9 @@ gwas_circular <- function(data,
                           raster = NULL,
                           max_points = NULL,
                           title = NULL,
-                          subtitle = NULL) {
+                          subtitle = NULL,
+                          significant_color = "#B4405F",
+                          lead_window = 5e5) {
   data <- validate_gwas(data)
   label_by <- match.arg(label_by)
 
@@ -198,26 +214,35 @@ gwas_circular <- function(data,
   prepped$.capped <- prepped$neg_log10_p > ring_max[prepped$.trait]
 
   # Per-row radius from its ring band.
-  inner_v <- vapply(prepped$.trait, function(t) ring_geo[[t]]$inner, numeric(1))
+  inner_v <- vapply(ring_geo, function(g) g$inner, numeric(1))[prepped$.trait]
   h_v <- ring_h
   frac <- prepped$neg_log10_p / ring_max[prepped$.trait]
   prepped$r <- inner_v + pmin(frac, 1) * h_v
   prepped$x <- prepped$r * sin(prepped$theta)
   prepped$y <- prepped$r * cos(prepped$theta)
-  prepped$.tooltip <- .tooltip_text(prepped)
+  if (plan$highlight_interactive) prepped$.tooltip <- .tooltip_text(prepped)
+  point_size <- .auto_size(nrow(prepped), point_size)
 
-  # Ring colours.
-  pal <- colors %||% c("#2f5c8f", "#1f9e89", "#b5651d", "#7b3f9e",
-                       "#c94c4c", "#4c7bc9")
-  ring_cols <- stats::setNames(rep(pal, length.out = n_ring), traits)
-
-  # One trait and two or more colours: alternate them by chromosome, as in
-  # gwas_manhattan(). Several traits keep one colour per ring.
-  prepped$.col <- prepped$.trait
-  if (n_ring == 1L && !is.null(colors) && length(colors) >= 2L) {
+  # Colours. The background is quiet and the signal carries the colour: two
+  # greys by chromosome for a single ring, a pale tint of the ring's own colour
+  # for several. Keys are "bg..." for background and the trait for signal.
+  show_sig <- !is.null(threshold) && !is.null(significant_color)
+  if (n_ring == 1L) {
+    band <- colors %||% .gwasplot_pal$band
     chr_i <- match(as.character(prepped$CHR), rownames(chr_ang))
-    prepped$.col <- paste0(".chr", (chr_i - 1L) %% length(colors) + 1L)
-    ring_cols <- stats::setNames(colors, paste0(".chr", seq_along(colors)))
+    prepped$.col <- paste0("bg", (chr_i - 1L) %% length(band) + 1L)
+    cols <- c(
+      stats::setNames(band, paste0("bg", seq_along(band))),
+      stats::setNames(significant_color %||% .gwasplot_pal$accent, traits)
+    )
+  } else {
+    pal <- colors %||% c("#B4405F", "#013D5A", "#B26A00", "#2E8C8C",
+                         "#6B5790", "#68656C")
+    sig_cols <- stats::setNames(rep(pal, length.out = n_ring), traits)
+    bg_cols <- if (show_sig) .tint(sig_cols, 0.6) else sig_cols
+    names(bg_cols) <- paste0("bg", traits)
+    prepped$.col <- paste0("bg", prepped$.trait)
+    cols <- c(bg_cols, sig_cols)
   }
 
   # --- Build the plot -------------------------------------------------------
@@ -232,7 +257,7 @@ gwas_circular <- function(data,
                             band_lo, band_hi)
     p <- p + ggplot2::geom_polygon(
       data = poly, ggplot2::aes(x = .data$x, y = .data$y),
-      fill = "grey85", alpha = 0.35, colour = NA
+      fill = "#F6F5F4", colour = NA
     )
   }
 
@@ -244,29 +269,62 @@ gwas_circular <- function(data,
       arc <- .arc_path(0, 2 * pi, r_thr)
       p <- p + ggplot2::geom_path(
         data = arc, ggplot2::aes(x = .data$x, y = .data$y),
-        colour = "#b03024", linetype = "dashed", linewidth = 0.4
+        colour = .gwasplot_pal$muted, linetype = "dashed",
+        linewidth = 0.35
       )
     }
   }
 
-  # Data points, coloured by ring/trait.
+  # Background points, then the markers above the line, then locus leads.
+  point_aes <- ggplot2::aes(x = .data$x, y = .data$y, colour = .data$.col,
+                            tooltip = .data$.tooltip, data_id = .data$SNP)
+  sig_aes <- point_aes
+  sig_aes$colour <- ggplot2::aes(colour = .data$.trait)$colour
+  lead_aes <- ggplot2::aes(x = .data$x, y = .data$y, fill = .data$.trait,
+                           shape = .data$.capped,
+                           tooltip = .data$.tooltip, data_id = .data$SNP)
   p <- p + .point_geom(
-    plan$base_interactive,
-    ggplot2::aes(x = .data$x, y = .data$y, colour = .data$.col,
-                 tooltip = .data$.tooltip, data_id = .data$SNP),
-    data = prepped,
+    plan$base_interactive, point_aes, data = prepped,
     size = point_size, alpha = point_alpha, raster = plan$base_raster,
-    pixels = c(2200, 2200)
-  ) +
-    ggplot2::scale_colour_manual(values = ring_cols,
-                                 breaks = intersect(traits, names(ring_cols)),
-                                 name = NULL)
+    pixels = c(2200, 2200), show.legend = FALSE
+  )
+  big <- .lead_size(point_size)
+  leads <- prepped[0, , drop = FALSE]
+  if (show_sig) {
+    sig <- prepped[prepped$P < threshold, , drop = FALSE]
+    leads <- .lead_markers(prepped, threshold, lead_window)
+    if (nrow(sig) > 0) {
+      p <- p + .point_geom(plan$highlight_interactive, sig_aes, data = sig,
+                           size = point_size * 1.25, show.legend = FALSE)
+    }
+    if (nrow(leads) > 0) {
+      p <- p + .point_geom(plan$highlight_interactive, lead_aes, data = leads,
+                           colour = "white", size = big, stroke = 0.35,
+                           show.legend = FALSE)
+    }
+  }
+  if (n_ring > 1L) {
+    # An empty layer that carries the legend: one full-colour dot per ring.
+    key <- data.frame(x = NA_real_, y = NA_real_,
+                      .trait = factor(traits, levels = traits))
+    p <- p + ggplot2::geom_point(
+      data = key, ggplot2::aes(x = .data$x, y = .data$y,
+                               colour = .data$.trait),
+      size = 3, na.rm = TRUE
+    )
+  }
+  p <- p +
+    ggplot2::scale_colour_manual(values = cols, breaks = traits,
+                                 name = NULL) +
+    ggplot2::scale_fill_manual(values = cols, guide = "none") +
+    ggplot2::scale_shape_manual(values = c(`FALSE` = 21, `TRUE` = 24),
+                                guide = "none")
 
   # Central chromosome ideogram band.
   if (isTRUE(ideogram)) {
     ideo_lo <- max(r_inner - 0.12, 0.12)
     ideo_hi <- r_inner - 0.02
-    chr_fill <- rep(c("#dfe6ee", "#b9c6d8"), length.out = n_chr)
+    chr_fill <- rep(.tint(.gwasplot_pal$band, 0.45), length.out = n_chr)
     for (i in seq_len(n_chr)) {
       poly <- .annulus_sector(chr_ang[i, "start"], chr_ang[i, "end"],
                               ideo_lo, ideo_hi)
@@ -286,31 +344,30 @@ gwas_circular <- function(data,
   )
   p <- p + ggplot2::geom_text(
     data = chr_lab, ggplot2::aes(x = .data$x, y = .data$y, label = .data$label),
-    size = 2.7, colour = "grey30",
+    size = 3.2, colour = .gwasplot_pal$muted,
     family = getOption("gwasplot.family", "")
   )
 
   # Highlighted markers + labels.
-  spec <- .as_highlight(highlight)
-  if (!is.null(spec)) {
-    hits <- .apply_highlight(prepped, spec)
-    if (nrow(hits) > 0) {
-      p <- p + .point_geom(
-        plan$highlight_interactive,
-        ggplot2::aes(x = .data$x, y = .data$y,
-                     tooltip = .data$.tooltip, data_id = .data$SNP,
-                     shape = .data$.capped),
-        data = hits,
-        colour = highlight_color, fill = highlight_color,
-        size = point_size * 2.2, alpha = 0.95
-      ) +
-        ggplot2::scale_shape_manual(values = c(`FALSE` = 16, `TRUE` = 17),
-                                    guide = "none")
-      if (isTRUE(label)) {
-        lab_col <- if (label_by == "gene" && "gene" %in% names(hits)) "gene" else "SNP"
-        hits$.label <- hits[[lab_col]]
-        p <- p + .repel_labels(hits, highlight_color, "x", "y")
-      }
+  hits <- .apply_highlight(prepped, .as_highlight(highlight))
+  if (nrow(hits) > 0) {
+    fixed <- list(colour = "white", size = big * 1.25, stroke = 0.4,
+                  show.legend = FALSE)
+    if (!is.null(highlight_color)) fixed$fill <- highlight_color
+    p <- p + do.call(.point_geom, c(
+      list(plan$highlight_interactive, lead_aes, data = hits), fixed
+    ))
+    if (isTRUE(label)) {
+      hits$.label <- .label_text(hits, label_by)
+      # Push labels outwards, and pass the chromosome numbers along as empty
+      # labels so that ggrepel keeps clear of them.
+      lab <- rbind(
+        data.frame(x = hits$x, y = hits$y, .label = hits$.label,
+                   dx = 0.1 * sin(hits$theta), dy = 0.1 * cos(hits$theta)),
+        data.frame(x = chr_lab$x, y = chr_lab$y, .label = "", dx = 0, dy = 0)
+      )
+      p <- p + .repel_labels(lab, "x", "y", nudge_x = lab$dx,
+                             nudge_y = lab$dy, clear = 0.45)
     }
   }
 
@@ -321,9 +378,17 @@ gwas_circular <- function(data,
                         base_family = getOption("gwasplot.family", "")) +
     ggplot2::theme(
       legend.position = if (n_ring > 1) "right" else "none",
-      plot.title = ggplot2::element_text(face = "bold", hjust = 0.5),
-      plot.subtitle = ggplot2::element_text(colour = "grey30", hjust = 0.5),
-      plot.margin = ggplot2::margin(6, 6, 6, 6)
+      text = ggplot2::element_text(colour = .gwasplot_pal$ink),
+      plot.title = ggplot2::element_text(face = "bold",
+                                         size = ggplot2::rel(1.4)),
+      plot.subtitle = ggplot2::element_text(
+        colour = .gwasplot_pal$muted, margin = ggplot2::margin(t = 5)
+      ),
+      plot.caption = ggplot2::element_text(colour = .gwasplot_pal$muted,
+                                           hjust = 0),
+      plot.title.position = "plot",
+      plot.caption.position = "plot",
+      plot.margin = ggplot2::margin(12, 12, 12, 12)
     )
 
   .as_girafe(p, plan$return_girafe, width_svg = 7, height_svg = 6.5)

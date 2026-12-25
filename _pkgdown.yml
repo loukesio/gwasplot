@@ -3,7 +3,7 @@ url: https://loukesio.github.io/gwasplot/
 template:
   bootstrap: 5
   bslib:
-    primary: "#2f5c8f"
+    primary: "#B4405F"
 
 navbar:
   structure:
@@ -36,6 +36,7 @@ reference:
       - theme_gwasplot
   - title: Example datasets
     contents:
+      - gwas_bmi
       - gwas_example
       - gwas_multi
 

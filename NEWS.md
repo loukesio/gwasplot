@@ -1,0 +1,30 @@
+# gwasplot 0.0.0.9000
+
+## New look
+
+* `gwas_manhattan()`, `gwas_chromosome()` and `gwas_circular()` now draw the
+  background in greys and every marker above the genome-wide line in one accent
+  colour. The lead marker of each locus is larger, with a white ring. See the
+  new `significant_color` and `lead_window` arguments.
+* The genome-wide line is dashed and its p-value is written on the right-hand
+  axis. The suggestive line is off by default; use `suggestive = 1e-5` to add it.
+* Labels are dark, sit above their peak, and can show the gene and the SNP id
+  together with `label_by = "both"`. Markers without a gene show their SNP id.
+* In multi-ring circular plots each trait's background is a pale tint of its
+  colour.
+
+## Changed behaviour
+
+* `highlight_top()` gains `window` (default 500 kb), so `top_n` and `threshold`
+  return one marker per locus. This also affects `gwas_top()` and
+  `gwas_table()`. Use `window = NULL` for the previous behaviour.
+* `simulate_gwas()` makes peaks that look like real loci, so `gwas_example` and
+  `gwas_multi` have new values.
+
+## Other
+
+* New dataset `gwas_bmi`: real body-mass-index results from Locke et al. (2015).
+* Static plots of large studies build faster: hover text is no longer prepared
+  when nothing will show it.
+* `thin_gwas()` no longer mixes up bins of neighbouring chromosomes for
+  positions beyond 100 Mb.

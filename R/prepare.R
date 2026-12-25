@@ -63,32 +63,39 @@
 #' @param by Optional column name to group by before taking `top_n`
 #'   (e.g. `"trait"` for multi-trait data, or `"CHR"` for one hit per chrom).
 #'
+#' @param window Base-pair distance used to keep one marker per locus in the
+#'   `top_n` and `threshold` rules; `NULL` keeps neighbouring markers.
+#'
 #' @return A subset of `data` (same columns), ordered by p-value. When several
 #'   selection criteria are given they are combined with a union.
 #' @keywords internal
 #' @noRd
 .select_top <- function(data, top_n = NULL, threshold = NULL,
-                        snps = NULL, genes = NULL, by = NULL) {
+                        snps = NULL, genes = NULL, by = NULL,
+                        window = NULL) {
   idx <- logical(nrow(data))
-
-  if (!is.null(threshold)) idx <- idx | (data$P <= threshold)
-  if (!is.null(snps))      idx <- idx | (data$SNP %in% snps)
+  if (!is.null(snps)) idx <- idx | (data$SNP %in% snps)
   if (!is.null(genes) && "gene" %in% names(data)) {
     idx <- idx | (data$gene %in% genes)
   }
 
+  # The strongest `n` rows among `rows`, one per locus when `window` is set.
+  best <- function(rows, n) {
+    if (is.null(window)) return(rows[utils::head(order(data$P[rows]), n)])
+    rows[.clump(group[rows], data$POS[rows], data$P[rows], window, n)]
+  }
+  if (!is.null(window)) group <- .clump_group(data)
+
+  if (!is.null(threshold)) {
+    idx[best(which(data$P <= threshold), nrow(data))] <- TRUE
+  }
   if (!is.null(top_n)) {
-    if (!is.null(by) && by %in% names(data)) {
-      grp <- data[[by]]
-      for (g in unique(grp)) {
-        rows <- which(grp == g)
-        ord <- rows[order(data$P[rows])]
-        idx[utils::head(ord, top_n)] <- TRUE
-      }
+    sets <- if (!is.null(by) && by %in% names(data)) {
+      split(seq_len(nrow(data)), data[[by]], drop = TRUE)
     } else {
-      ord <- order(data$P)
-      idx[utils::head(ord, top_n)] <- TRUE
+      list(seq_len(nrow(data)))
     }
+    for (rows in sets) idx[best(rows, top_n)] <- TRUE
   }
 
   out <- data[idx, , drop = FALSE]

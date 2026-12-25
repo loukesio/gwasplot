@@ -10,12 +10,12 @@ gwas_circular(
   threshold = 5e-08,
   highlight = NULL,
   label = TRUE,
-  label_by = c("gene", "SNP"),
+  label_by = c("gene", "SNP", "both"),
   colors = NULL,
-  highlight_color = "#d1422f",
+  highlight_color = NULL,
   ideogram = TRUE,
-  point_size = 0.9,
-  point_alpha = 0.85,
+  point_size = NULL,
+  point_alpha = 1,
   shared_scale = TRUE,
   ymax = NULL,
   r_inner = 0.38,
@@ -25,7 +25,9 @@ gwas_circular(
   raster = NULL,
   max_points = NULL,
   title = NULL,
-  subtitle = NULL
+  subtitle = NULL,
+  significant_color = "#B4405F",
+  lead_window = 5e+05
 )
 }
 \arguments{
@@ -40,16 +42,19 @@ present, otherwise a single ring). Set \code{NULL} to force a single ring.}
 (default \code{5e-8}; \code{NULL} to omit).}
 
 \item{highlight}{A \code{\link[=highlight_top]{highlight_top()}} spec, a single number (\code{top_n}), or
-\code{NULL}. Applied per trait.}
+\code{NULL}. Use \code{by = "trait"} in the spec to pick \code{top_n} per ring.}
 
 \item{label}{Logical; label highlighted markers (default \code{TRUE}).}
 
-\item{label_by}{Column for labels, \code{"gene"} (default) or \code{"SNP"}.}
+\item{label_by}{Text for labels: \code{"gene"} (default; the SNP id where no gene
+is named), \code{"SNP"} or \code{"both"}.}
 
-\item{colors}{Optional vector of ring colours (one per trait). Recycled /
+\item{colors}{Optional vector of ring colours (one per trait). With a
+single trait and two or more colours, they alternate by chromosome. Recycled /
 truncated as needed; defaults to a built-in palette.}
 
-\item{highlight_color}{Colour for highlighted markers and labels.}
+\item{highlight_color}{Colour for highlighted markers. By default they keep
+the colour of their ring's significant markers.}
 
 \item{ideogram}{Logical; draw a central chromosome colour band (default
 \code{TRUE}).}
@@ -85,6 +90,13 @@ to \code{max_points} for an interactive one. See \code{\link[=gwas_manhattan]{gw
 \code{\link[=thin_gwas]{thin_gwas()}} before plotting (all hits kept).}
 
 \item{title, subtitle}{Optional title and subtitle.}
+
+\item{significant_color}{Colour for markers that pass \code{threshold} in a
+single-ring plot. With several rings, significant markers take the ring's
+colour and the background a pale tint of it. \code{NULL} turns this off.}
+
+\item{lead_window}{Distance in base pairs that separates two loci; see
+\code{\link[=gwas_manhattan]{gwas_manhattan()}}.}
 }
 \value{
 A \link[ggplot2:ggplot]{ggplot2::ggplot} object, or a \code{\link[ggiraph:girafe]{ggiraph::girafe()}} htmlwidget when
