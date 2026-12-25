@@ -149,7 +149,7 @@ gwas_ideogram <- function(chr, mark = NULL, bands = gwasplot::hg38_bands,
   p <- .ideogram_panel(bands, chr, mark, interactive) +
     ggplot2::labs(title = title, subtitle = subtitle) +
     ggplot2::theme(
-      plot.title = ggplot2::element_text(face = "bold", size = ggplot2::rel(1.4)),
+      plot.title = ggplot2::element_text(face = "bold", size = ggplot2::rel(1.2)),
       plot.title.position = "plot"
     )
   .as_girafe(p, interactive, width_svg = 9, height_svg = 1.2)

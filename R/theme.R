@@ -31,8 +31,8 @@ theme_gwasplot <- function(base_size = 12,
       axis.title.x = ggplot2::element_text(margin = ggplot2::margin(t = 8)),
       axis.title.y = ggplot2::element_text(margin = ggplot2::margin(r = 8)),
       plot.title = ggplot2::element_text(
-        face = "bold", size = ggplot2::rel(1.4),
-        margin = ggplot2::margin(b = 5)
+        face = "bold", size = ggplot2::rel(1.2),
+        margin = ggplot2::margin(b = 4)
       ),
       plot.subtitle = ggplot2::element_text(
         colour = pal$muted, margin = ggplot2::margin(b = 12)

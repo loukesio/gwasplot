@@ -379,7 +379,7 @@ gwas_circular <- function(data,
       legend.position = if (n_ring > 1) "right" else "none",
       text = ggplot2::element_text(colour = .gwasplot_pal$ink),
       plot.title = ggplot2::element_text(face = "bold",
-                                         size = ggplot2::rel(1.4)),
+                                         size = ggplot2::rel(1.2)),
       plot.subtitle = ggplot2::element_text(
         colour = .gwasplot_pal$muted, margin = ggplot2::margin(t = 5)
       ),

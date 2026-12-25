@@ -208,7 +208,7 @@ gwas_qq <- function(data,
       ggplot2::theme(strip.background = ggplot2::element_blank(),
                      panel.spacing = ggplot2::unit(1.4, "lines"),
                      strip.text = ggplot2::element_text(
-        face = "bold", hjust = 0, size = ggplot2::rel(1.2),
+        face = "bold", hjust = 0, size = ggplot2::rel(1.05),
         colour = .gwasplot_pal$ink))
     if (lambda) {
       text <- data.frame(trait = factor(traits, traits),
