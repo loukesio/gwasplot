@@ -37,12 +37,15 @@
 
   p <- ggplot2::ggplot()
   if (nrow(body) > 0) {
-    arrow <- ifelse(body$strand %in% c("+", "1"), "%s \u2192",
-                    ifelse(body$strand %in% c("-", "-1"), "\u2190 %s", "%s"))
-    body$label <- sprintf(arrow, body$gene)
+    # Plotmath arrows: unlike arrow characters, every graphics device has them.
+    arrow <- ifelse(body$strand %in% c("+", "1"), "%s %%->%% phantom()",
+                    ifelse(body$strand %in% c("-", "-1"),
+                           "phantom() %%<-%% %s", "%s"))
+    quoted <- vapply(body$gene, deparse, character(1), USE.NAMES = FALSE)
+    body$label <- sprintf(arrow, sprintf("italic(%s)", quoted))
     # Room for the name: about 1.3% of the width per character at 8 inches.
     half <- pmax(body$xmax - body$xmin,
-                 nchar(body$label) * 0.013 * diff(xlim)) / 2
+                 (nchar(body$gene) + 3) * 0.013 * diff(xlim)) / 2
     body$mid <- pmin(pmax((body$xmin + body$xmax) / 2, xlim[1] + half),
                      xlim[2] - half)
     body$lane <- -.gene_lanes(pmin(body$xmin, body$mid - half),
@@ -81,7 +84,7 @@
       ggplot2::geom_text(
         ggplot2::aes(x = .data$mid, y = .data$lane + 0.42,
                      label = .data$label),
-        body, size = 3.2, fontface = "italic", colour = .gwasplot_pal$ink,
+        body, size = 3.2, parse = TRUE, colour = .gwasplot_pal$ink,
         family = getOption("gwasplot.family", "")
       ) +
       ggplot2::scale_colour_identity() +

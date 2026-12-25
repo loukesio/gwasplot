@@ -3,6 +3,7 @@
 export(gwas_chromosome)
 export(gwas_circular)
 export(gwas_genes)
+export(gwas_known)
 export(gwas_lambda)
 export(gwas_ld)
 export(gwas_locus)

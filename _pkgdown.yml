@@ -30,6 +30,7 @@ reference:
       - highlight_top
       - gwas_top
       - gwas_table
+      - gwas_known
   - title: Large studies
     desc: Helpers for genome-wide data with millions of SNPs (see the
       "big_data" argument on the plots).
@@ -48,6 +49,7 @@ reference:
   - title: Example datasets
     contents:
       - gwas_bmi
+      - bmi_known
       - fto_locus
       - gwas_example
       - gwas_multi

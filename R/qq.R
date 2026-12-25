@@ -112,7 +112,8 @@ gwas_qq <- function(data,
     aes_trait <- hover
     aes_trait$colour <- ggplot2::aes(colour = .data$trait)$colour
     labs <- if (lambda) {
-      sprintf("%s (\u03bb = %.2f)", traits, lam)
+      as.expression(Map(function(t, l) bquote(.(t) * " (" * lambda == .(l) * ")"),
+                        traits, sprintf("%.2f", lam)))
     } else {
       traits
     }
@@ -122,8 +123,9 @@ gwas_qq <- function(data,
                                    labels = labs, name = NULL)
   } else {
     if (lambda && is.null(subtitle)) {
-      subtitle <- sprintf("\u03bb = %.2f \u00b7 %s markers", lam,
-                          format(nrow(data), big.mark = ","))
+      # Plotmath, because the default PDF device has no Greek letters in text.
+      subtitle <- bquote(lambda == .(sprintf("%.2f", lam)) * ", " *
+                           .(format(nrow(data), big.mark = ",")) * " markers")
     }
     sig <- if (is.null(threshold)) FALSE else pts$P < threshold
     p <- p + .point_geom(interactive, hover, data = pts[!sig, ],

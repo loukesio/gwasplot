@@ -49,6 +49,13 @@
 #' @param lead_window Distance in base pairs that separates two loci (default
 #'   `5e5`). Within it only the strongest marker is a lead marker. This is a
 #'   distance rule, not linkage-disequilibrium clumping. `NULL` marks no leads.
+#' @param known Optional list of variants already reported, as a data frame with
+#'   chromosome and position or a vector of SNP ids; see [gwas_known()]. Loci
+#'   near one of them are drawn in `known_color`, all others in
+#'   `significant_color`, with a key that counts both. Labels are then boxed:
+#'   filled for novel loci, outlined for known ones. Use
+#'   `highlight_top(top_n = 3, by = "status")` to label the strongest of each.
+#' @param known_color Colour for known loci.
 #'
 #' @return A [ggplot2::ggplot] object, or a [ggiraph::girafe()] htmlwidget when
 #'   `interactive = TRUE`.
@@ -79,7 +86,9 @@ gwas_manhattan <- function(data,
                            title = NULL,
                            subtitle = NULL,
                            significant_color = "#B4405F",
-                           lead_window = 5e5) {
+                           lead_window = 5e5,
+                           known = NULL,
+                           known_color = "#013D5A") {
   data <- validate_gwas(data)
   label_by <- match.arg(label_by)
 
@@ -92,6 +101,15 @@ gwas_manhattan <- function(data,
   if (plan$base_interactive) prepped$.tooltip <- .tooltip_text(prepped)
   point_size <- .auto_size(nrow(prepped), point_size)
   centers <- attr(prepped, "chr_centers")
+
+  # Known and novel loci; markers of both get a `status` that highlight can use.
+  if (!is.null(known)) {
+    status_col <- c(known = known_color,
+                    novel = significant_color %||% .gwasplot_pal$accent)
+    window <- lead_window %||% 5e5
+    leads <- .known_leads(prepped, known, window, threshold)
+    prepped$status <- .marker_status(prepped, leads, window, threshold)
+  }
 
   spec <- .as_highlight(highlight)
   hits <- .apply_highlight(prepped, spec)
@@ -118,14 +136,21 @@ gwas_manhattan <- function(data,
     .y_scale(threshold) +
     .threshold_lines(threshold, suggestive,
                      significant_color %||% .gwasplot_pal$accent) +
-    .signal_layers(prepped, hits, "cum_pos", threshold, lead_window,
-                   significant_color, highlight_color, point_size,
-                   plan$highlight_interactive)
+    (if (is.null(known)) {
+      .signal_layers(prepped, hits, "cum_pos", threshold, lead_window,
+                     significant_color, highlight_color, point_size,
+                     plan$highlight_interactive)
+    } else {
+      c(.known_layers(prepped, leads, hits, status_col, point_size,
+                      plan$highlight_interactive),
+        .known_key(leads, status_col))
+    })
 
   if (nrow(hits) > 0 && isTRUE(label)) {
     hits$.label <- .label_text(hits, label_by)
     p <- p + .repel_labels(hits, "cum_pos", "neg_log10_p",
-                           nudge_y = 0.05 * max(prepped$neg_log10_p))
+                           nudge_y = 0.05 * max(prepped$neg_log10_p),
+                           box = if (!is.null(known)) status_col[hits$status])
   }
 
   p <- p +
@@ -138,6 +163,13 @@ gwas_manhattan <- function(data,
     ggplot2::coord_cartesian(ylim = ylim,
                              clip = if (is.null(ylim)) "off" else "on") +
     theme_gwasplot()
+  if (!is.null(known)) {
+    p <- p + ggplot2::theme(
+      legend.position = "top", legend.justification = "left",
+      legend.location = "plot",
+      legend.margin = ggplot2::margin(0, 0, 4, 0)
+    )
+  }
 
   .as_girafe(p, plan$return_girafe, width_svg = 10, height_svg = 5)
 }

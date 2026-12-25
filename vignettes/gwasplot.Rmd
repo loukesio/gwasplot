@@ -45,9 +45,10 @@ validate_gwas(raw)
 ```
 
 All the plotting functions call `validate_gwas()` internally, so you can pass
-raw data directly. Four datasets ship with the package:
+raw data directly. Five datasets ship with the package:
 
 * `gwas_bmi`: real results for body mass index (Locke et al. 2015), thinned;
+* `bmi_known`: loci an earlier study had reported;
 * `fto_locus`: one locus of that study with its genes and LD;
 * `gwas_example`: one simulated trait;
 * `gwas_multi`: three simulated traits.
@@ -100,6 +101,25 @@ chromosome:
 ```{r manhattan-bychr}
 gwas_manhattan(gwas_example, highlight = highlight_top(top_n = 1, by = "CHR"),
                label = FALSE, highlight_color = "#013D5A")
+```
+
+## Known and novel loci
+
+`known` takes the variants that were already reported, as a data frame with
+chromosome and position or as SNP ids. Here they come from an earlier study of the
+same trait:
+
+```{r known, fig.alt = "Manhattan plot with known loci in dark blue and novel loci in magenta."}
+gwas_manhattan(gwas_bmi, known = bmi_known,
+               highlight = highlight_top(top_n = 4, by = "status"))
+```
+
+A locus is known when a listed variant lies within 500 kb of its lead SNP. This is a
+distance rule, and "novel" depends on how complete your list is. `gwas_known()`
+gives the details:
+
+```{r known-table}
+gwas_known(gwas_bmi, bmi_known)
 ```
 
 ## Zooming into one chromosome

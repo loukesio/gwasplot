@@ -78,6 +78,24 @@ gwas_manhattan(
 `top_n` counts loci, not SNPs, so six labels never pile up on one peak. Loci are
 separated by distance (`window = 5e5`), not by linkage disequilibrium.
 
+## Separate known from novel loci
+
+Give `known` a list of variants already reported, such as a GWAS Catalog download.
+Loci within 500 kb of one of them are **known**; the rest are **novel**.
+
+```r
+gwas_manhattan(gwas_bmi, known = bmi_known,
+               highlight = highlight_top(top_n = 4, by = "status"))
+```
+
+![Manhattan plot of body mass index with 29 known loci in dark blue, including the tallest towers, and 59 novel loci in magenta, all of them much lower. Known loci have outlined labels and novel loci have filled labels.](man/figures/known.png)
+
+`bmi_known` holds the 32 loci of the
+[2010 study](https://doi.org/10.1038/ng.686). "Novel" means only that nothing in
+your list is close by, so use a complete and recent list for real claims.
+`gwas_known(gwas_bmi, bmi_known)` returns the same result as a table, with the
+nearest known variant and its distance.
+
 ## Zoom into one locus
 
 ```r

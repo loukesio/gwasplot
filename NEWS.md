@@ -9,8 +9,12 @@
   computes r2 from genotypes.
 * `gwas_locus()` stacks the genome, the SNPs of one locus, its genes and its LD on
   one axis. SNPs are coloured by their LD with the lead SNP.
-* All four can be interactive.
+* These four plots can be interactive.
+* `gwas_manhattan()` gains `known`: give it the variants already reported, and
+  known and novel loci get their own colours, boxed labels and a key with counts.
+  `gwas_known()` returns the same result as a table.
 * New dataset `fto_locus` with real association, LD and genes around FTO.
+* New dataset `bmi_known`: loci reported for body mass index in 2010.
 
 ## New look
 

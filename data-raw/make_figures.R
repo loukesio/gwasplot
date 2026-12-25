@@ -21,6 +21,12 @@ save_fig("manhattan", width = 11, height = 5.4, gwas_manhattan(
 
 save_fig("manhattan-quick", gwas_manhattan(gwas_bmi), 11, 4.2)
 
+save_fig("known", width = 11, height = 5.8, gwas_manhattan(
+  gwas_bmi, known = bmi_known, highlight = highlight_top(top_n = 4, by = "status"),
+  title = "The 2015 study found the strong loci again, and many weaker new ones",
+  subtitle = "Known: within 500 kb of a locus from the 2010 study. The four strongest of each kind are named."
+) + labs(caption = "Data: Locke et al. 2015, thinned; known loci from Speliotes et al. 2010 (GWAS Catalog GCST000830)."))
+
 save_fig("chromosome", width = 8.5, height = 4.6, gwas_chromosome(
   gwas_bmi, chr = 16, xlim = c(53.2e6, 54.4e6), label_by = "both",
   highlight = highlight_top(genes = "FTO"),

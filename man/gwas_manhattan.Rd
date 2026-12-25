@@ -23,7 +23,9 @@ gwas_manhattan(
   title = NULL,
   subtitle = NULL,
   significant_color = "#B4405F",
-  lead_window = 5e+05
+  lead_window = 5e+05,
+  known = NULL,
+  known_color = "#013D5A"
 )
 }
 \arguments{
@@ -86,6 +88,15 @@ this many points with \code{\link[=thin_gwas]{thin_gwas()}} before plotting (all
 \item{lead_window}{Distance in base pairs that separates two loci (default
 \code{5e5}). Within it only the strongest marker is a lead marker. This is a
 distance rule, not linkage-disequilibrium clumping. \code{NULL} marks no leads.}
+
+\item{known}{Optional list of variants already reported, as a data frame with
+chromosome and position or a vector of SNP ids; see \code{\link[=gwas_known]{gwas_known()}}. Loci
+near one of them are drawn in \code{known_color}, all others in
+\code{significant_color}, with a key that counts both. Labels are then boxed:
+filled for novel loci, outlined for known ones. Use
+\code{highlight_top(top_n = 3, by = "status")} to label the strongest of each.}
+
+\item{known_color}{Colour for known loci.}
 }
 \value{
 A \link[ggplot2:ggplot]{ggplot2::ggplot} object, or a \code{\link[ggiraph:girafe]{ggiraph::girafe()}} htmlwidget when
