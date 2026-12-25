@@ -11,7 +11,7 @@ circular plots where the signal is easy to see: the genome in grey, everything a
 significance line in colour, and one label per locus. Every static plot is a
 ggplot, so you can keep adding layers, labels and themes.
 
-![Manhattan plot of body mass index: grey dots along chromosomes 1 to 22, with SNPs above a dashed line at 5e-8 in magenta. The tallest tower, FTO on chromosome 16, reaches about 158; MC4R, TMEM18, GNPDA2, SEC16B and TFAP2B are also named.](man/figures/manhattan.png)
+![Manhattan plot of body mass index: grey dots along chromosomes 1 to 22, with SNPs above a dashed line at 5e-8 in magenta. The tallest tower, FTO on chromosome 16, reaches about 158; MC4R, TMEM18, GNPDA2 and TFAP2B are also named.](man/figures/manhattan.png)
 
 ## Install
 
@@ -105,7 +105,7 @@ Without any settings you get:
 gwas_qq(my_gwas)
 ```
 
-<img src="man/figures/qq.png" width="430" alt="Q-Q plot of 2.5 million body mass index p-values. Observed values rise far above the dashed diagonal; lambda is 1.11.">
+<img src="man/figures/qq.png" width="620" alt="Q-Q plot of 2.5 million body mass index p-values. Observed values rise far above the dashed diagonal; lambda is 1.11.">
 
 The dashed diagonal is what chance gives. λ is the genomic inflation factor, also
 available from `gwas_lambda()`. A Q-Q plot needs **every** p-value, so this figure
@@ -119,7 +119,7 @@ Compare it with these four. We simulated them, so we know the truth:
 gwas_qq(qq_examples, panels = TRUE, ymax = 8)
 ```
 
-<img src="man/figures/qq-examples.png" width="640" alt="Four Q-Q plots. Good: dots follow the diagonal and only the tail rises, lambda 1.00. In between: dots leave the diagonal a little early, lambda 1.10. Inflated: the whole line rises from the start, lambda 2.23. Deflated: the whole line stays below the diagonal, lambda 0.45.">
+<img src="man/figures/qq-examples.png" width="100%" alt="Four Q-Q plots. Good: dots follow the diagonal and only the tail rises, lambda 1.00. In between: dots leave the diagonal a little early, lambda 1.10. Inflated: the whole line rises from the start, lambda 2.23. Deflated: the whole line stays below the diagonal, lambda 0.45.">
 
 `ymax` cuts the axis, and SNPs beyond it become triangles. It shows the lower part of the
 curve, where inflation starts, that one huge locus would otherwise squash.
@@ -162,15 +162,13 @@ of the plot. ([Devlin & Roeder 1999](https://doi.org/10.1111/j.0006-341x.1999.00
 `highlight_top()` chooses what to label. This is the code for the figure at the top:
 
 ```r
-six <- highlight_top(genes = c("FTO", "MC4R", "TMEM18",
-                               "GNPDA2", "SEC16B", "TFAP2B"))
+five <- highlight_top(genes = c("FTO", "MC4R", "TMEM18", "GNPDA2", "TFAP2B"))
 
 gwas_manhattan(
   gwas_bmi,
-  highlight = six,
-  label_by  = "both",   # gene name and SNP id
-  title     = "Dozens of loci are linked to body mass index, and FTO towers over them",
-  subtitle  = "Each dot is one SNP. Coloured dots pass the dashed line; ringed dots lead their locus."
+  highlight = five,
+  title     = "FTO towers over dozens of loci for body mass index",
+  subtitle  = "Each dot is one SNP. Coloured dots pass the dashed line;\nringed dots lead their locus."
 )
 ```
 
@@ -180,6 +178,8 @@ gwas_manhattan(
 | every locus above the line | `highlight_top(threshold = 5e-8)` |
 | the best locus on each chromosome | `highlight_top(top_n = 1, by = "CHR")` |
 | SNPs or genes you choose | `highlight_top(snps = "rs1421085", genes = "MC4R")` |
+
+Add `label_by = "both"` to write the SNP name under the gene.
 
 `top_n` counts loci, not SNPs, so six labels never pile up on one peak. Loci are
 separated by distance (`window = 5e5`), not by linkage disequilibrium.
@@ -201,9 +201,15 @@ Give `known` a list of variants already reported, such as a GWAS Catalog downloa
 Loci within 500 kb of one of them are **known**; the rest are **novel**.
 
 ```r
-gwas_manhattan(gwas_bmi, known = bmi_known,
-               highlight = highlight_top(top_n = 4, by = "status"))
+gwas_manhattan(
+  gwas_bmi, known = bmi_known,
+  highlight = highlight_top(genes = c("FTO", "MC4R", "TMEM18"),
+                            snps  = c("rs7550711", "rs12286929", "rs12429545"))
+)
 ```
+
+To name the strongest loci of each kind instead, use
+`highlight_top(top_n = 3, by = "status")`.
 
 ![Manhattan plot of body mass index with 29 known loci in dark blue, including the tallest towers, and 59 novel loci in magenta, all of them much lower. Known loci have outlined labels and novel loci have filled labels.](man/figures/known.png)
 
@@ -252,7 +258,7 @@ gwas_locus(
 )
 ```
 
-<img src="man/figures/locus.png" width="760" alt="Five stacked panels for FTO: a genome-wide Manhattan plot with a wedge opening from chromosome 16; an ideogram of that chromosome with band q12.2 marked; the SNPs near 53.8 Mb, dark where they are in strong LD with rs1421085; a gene track with RPGRIP1L and FTO; and an LD triangle whose darkest block sits under the signal.">
+<img src="man/figures/locus.png" width="100%" alt="Five stacked panels for FTO: a genome-wide Manhattan plot with a wedge opening from chromosome 16; an ideogram of that chromosome with band q12.2 marked; the SNPs near 53.8 Mb, dark where they are in strong LD with rs1421085; a gene track with RPGRIP1L and FTO; and an LD triangle whose darkest block sits under the signal.">
 
 Use LD from a population that matches your study. `fto_locus` has the LD of 503
 European samples from the 1000 Genomes Project.
@@ -325,7 +331,7 @@ one y axis, so you can compare them directly.
 ```r
 gwas_zoom(
   gwas_bmi, highlight_top(genes = c("TMEM18", "FTO", "MC4R")),
-  title = "Three of the strongest loci for body mass index, up close"
+  title = "Three strong loci for body mass index, up close"
 )
 ```
 
@@ -348,10 +354,10 @@ One strong locus can flatten all the others. `ymax` caps the scale, and anything
 beyond it becomes a triangle at the edge.
 
 ```r
-gwas_circular(gwas_bmi, ymax = 60, highlight = six)
+gwas_circular(gwas_bmi, ymax = 60, highlight = five)
 ```
 
-<img src="man/figures/circular-single.png" width="620" alt="Circular Manhattan plot of body mass index. Magenta towers rise outwards from a grey ring of chromosomes; FTO is a triangle at the outer edge because it exceeds the cap of 60.">
+<img src="man/figures/circular-single.png" width="100%" alt="Circular Manhattan plot of body mass index. Magenta towers rise outwards from a grey ring of chromosomes; FTO is a triangle at the outer edge because it exceeds the cap of 60.">
 
 With a `trait` column, each trait gets its own ring and colour:
 
@@ -359,7 +365,7 @@ With a `trait` column, each trait gets its own ring and colour:
 gwas_circular(gwas_multi, highlight = highlight_top(top_n = 1, by = "trait"))
 ```
 
-<img src="man/figures/circular-multi.png" width="660" alt="Circular plot with three rings, one per simulated trait. Each ring has a pale background, a dashed threshold and full-colour peaks, with the strongest locus per trait named.">
+<img src="man/figures/circular-multi.png" width="100%" alt="Circular plot with three rings, one per simulated trait. Each ring has a pale background, a dashed threshold and full-colour peaks, with the strongest locus per trait named.">
 
 `gwas_multi` is simulated.
 
@@ -380,7 +386,7 @@ gwas_table(gwas_bmi, highlight = highlight_top(top_n = 8),
            title = "Eight strongest loci for body mass index")
 ```
 
-<img src="man/figures/table.png" width="480" alt="Table of the eight strongest loci with SNP, gene, chromosome, position and p-value, led by rs1421085 at FTO.">
+<img src="man/figures/table.png" width="640" alt="Table of the eight strongest loci with SNP, gene, chromosome, position and p-value, led by rs1421085 at FTO.">
 
 ## Plot millions of SNPs
 

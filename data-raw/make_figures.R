@@ -3,31 +3,34 @@
 devtools::load_all(quiet = TRUE)
 library(ggplot2)
 
+# GitHub shows images about 8 inches wide, so nothing is drawn wider than that:
+# a wider figure would be shrunk, and its text with it.
 save_fig <- function(name, plot, width, height) {
   ggsave(file.path("man/figures", paste0(name, ".png")), plot,
-         width = width, height = height, dpi = 200, bg = "white",
+         width = width, height = height, dpi = 250, bg = "white",
          device = ragg::agg_png)
 }
 
-six <- highlight_top(genes = c("FTO", "MC4R", "TMEM18", "GNPDA2", "SEC16B",
-                               "TFAP2B"))
+five <- highlight_top(genes = c("FTO", "MC4R", "TMEM18", "GNPDA2", "TFAP2B"))
 source_bmi <- "Data: GIANT, Locke et al. 2015 (GWAS Catalog GCST002783), thinned."
 
-save_fig("manhattan", width = 11, height = 5.4, gwas_manhattan(
-  gwas_bmi, highlight = six, label_by = "both",
-  title = "Dozens of loci are linked to body mass index, and FTO towers over them",
-  subtitle = "Each dot is one SNP. Coloured dots pass the dashed line; ringed dots lead their locus."
+save_fig("manhattan", width = 8, height = 5.4, gwas_manhattan(
+  gwas_bmi, highlight = five,
+  title = "FTO towers over dozens of loci for body mass index",
+  subtitle = "Each dot is one SNP. Coloured dots pass the dashed line;\nringed dots lead their locus."
 ) + labs(caption = source_bmi))
 
-save_fig("manhattan-quick", gwas_manhattan(gwas_bmi), 11, 4.2)
+save_fig("manhattan-quick", gwas_manhattan(gwas_bmi), 8, 4.4)
 
-save_fig("known", width = 11, height = 5.8, gwas_manhattan(
-  gwas_bmi, known = bmi_known, highlight = highlight_top(top_n = 4, by = "status"),
-  title = "The 2015 study found the strong loci again, and many weaker new ones",
-  subtitle = "Known: within 500 kb of a locus from the 2010 study. The four strongest of each kind are named."
-) + labs(caption = "Data: Locke et al. 2015, thinned; known loci from Speliotes et al. 2010 (GWAS Catalog GCST000830)."))
+save_fig("known", width = 8, height = 6, gwas_manhattan(
+  gwas_bmi, known = bmi_known, highlight = highlight_top(
+    genes = c("FTO", "MC4R", "TMEM18"),
+    snps = c("rs7550711", "rs12286929", "rs12429545")),
+  title = "Strong loci were known; the new ones are weaker",
+  subtitle = "Known: within 500 kb of a locus from the 2010 study.\nThree of each kind are named."
+) + labs(caption = "Data: Locke et al. 2015, thinned; known loci from Speliotes et al. 2010."))
 
-save_fig("chromosome", width = 8.5, height = 4.6, gwas_chromosome(
+save_fig("chromosome", width = 8, height = 5, gwas_chromosome(
   gwas_bmi, chr = 16, xlim = c(53.2e6, 54.4e6), label_by = "both",
   highlight = highlight_top(genes = "FTO"),
   title = "The FTO signal is one narrow block",
@@ -35,7 +38,7 @@ save_fig("chromosome", width = 8.5, height = 4.6, gwas_chromosome(
 ) + labs(caption = source_bmi))
 
 save_fig("circular-single", width = 7.5, height = 7.8, gwas_circular(
-  gwas_bmi, ymax = 60, highlight = six,
+  gwas_bmi, ymax = 60, highlight = five,
   title = "The same study around a circle",
   subtitle = "Scale capped at 60; the triangle marks FTO, which lies beyond it"
 ) + labs(caption = source_bmi))
@@ -46,7 +49,7 @@ save_fig("circular-multi", width = 8, height = 7.4, gwas_circular(
   subtitle = "Simulated data. The strongest locus per trait is named"
 ))
 
-save_fig("locus", width = 9, height = 10.4, gwas_locus(
+save_fig("locus", width = 8, height = 10, gwas_locus(
   fto_locus$gwas, chr = 16, xlim = c(53.69e6, 53.91e6),
   genes = fto_locus$genes, ld = fto_locus$ld, genome = gwas_bmi, bands = hg38_bands,
   highlight_genes = "FTO", label_by = "both",
@@ -57,7 +60,7 @@ save_fig("locus", width = 9, height = 10.4, gwas_locus(
                   "1000 Genomes; genes from Ensembl.")
 ))
 
-save_fig("genes", width = 8.5, height = 2.1,
+save_fig("genes", width = 8, height = 2.1,
          gwas_genes(fto_locus$genes, highlight = "FTO"))
 save_fig("ld", width = 8, height = 4.8,
          gwas_ld(fto_locus$ld, subset(fto_locus$gwas, POS > 53.69e6 & POS < 53.91e6),
@@ -72,7 +75,7 @@ if (!is.na(full)) {
   bmi <- validate_gwas(as.data.frame(bmi), snp = "hm_rsid", chr = "hm_chrom",
                        pos = "hm_pos", p = "p_value")
   bmi <- bmi[bmi$CHR %in% 1:22, ]
-  save_fig("big-data", gwas_manhattan(bmi, big_data = TRUE), 11, 4.2)
+  save_fig("big-data", gwas_manhattan(bmi, big_data = TRUE), 8, 4.4)
   save_fig("qq", width = 5.6, height = 5.8, gwas_qq(
     bmi, title = "Far more strong signals than chance predicts"
   ) + labs(caption = "Data: GIANT, Locke et al. 2015, all autosomal SNPs"))
@@ -81,16 +84,16 @@ if (!is.na(full)) {
 table <- gwas_table(gwas_bmi, highlight = highlight_top(top_n = 8),
                     title = "Eight strongest loci for body mass index",
                     subtitle = "One lead SNP per 500 kb")
-gt::gtsave(table, "man/figures/table.png", zoom = 2, expand = 8)
+gt::gtsave(table, "man/figures/table.png", zoom = 3, expand = 8)
 
-save_fig("zoom", width = 10, height = 7, gwas_zoom(
+save_fig("zoom", width = 8, height = 6.6, gwas_zoom(
   gwas_bmi, highlight_top(genes = c("TMEM18", "FTO", "MC4R")),
-  title = "Three of the strongest loci for body mass index, up close",
+  title = "Three strong loci for body mass index, up close",
   subtitle = "Each panel shows 400 kb on either side of the lead SNP"
 ))
 
 save_fig("qq-examples", width = 8, height = 8, gwas_qq(
   qq_examples, panels = TRUE, ymax = 8,
   title = "In a good study, only the tail leaves the line",
-  subtitle = "Four simulated studies. Coloured SNPs pass 5e-8; in the inflated study all of them are false"
+  subtitle = "Four simulated studies. Coloured SNPs pass 5e-8;\nin the inflated study all of them are false"
 ) + labs(caption = "Triangles lie above the cut at 8."))
