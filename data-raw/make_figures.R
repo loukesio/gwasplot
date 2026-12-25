@@ -72,6 +72,7 @@ if (!is.na(full)) {
   bmi <- validate_gwas(as.data.frame(bmi), snp = "hm_rsid", chr = "hm_chrom",
                        pos = "hm_pos", p = "p_value")
   bmi <- bmi[bmi$CHR %in% 1:22, ]
+  save_fig("big-data", gwas_manhattan(bmi, big_data = TRUE), 11, 4.2)
   save_fig("qq", width = 5.6, height = 5.8, gwas_qq(
     bmi, title = "Far more strong signals than chance predicts"
   ) + labs(caption = "Data: GIANT, Locke et al. 2015, all autosomal SNPs"))

@@ -382,17 +382,43 @@ gwas_table(gwas_bmi, highlight = highlight_top(top_n = 8),
 
 <img src="man/figures/table.png" width="480" alt="Table of the eight strongest loci with SNP, gene, chromosome, position and p-value, led by rs1421085 at FTO.">
 
-## Hover, or plot millions of SNPs
+## Plot millions of SNPs
+
+Drawing millions of separate dots is slow and makes huge files. With `big_data = TRUE`,
+gwasplot draws the grey background as **one image** and keeps the lines, the labels and
+the significant SNPs as sharp shapes on top. **No SNP is dropped.**
 
 ```r
-# Hover for SNP, gene, position and p-value (needs ggiraph)
+# install.packages("scattermore")
+gwas_manhattan(my_gwas, big_data = TRUE)
+```
+
+![Manhattan plot of all 2.5 million SNPs of the body mass index study. The grey background is one image; the magenta significant SNPs are sharp dots.](man/figures/big-data.png)
+
+This is the full body mass index study, 2.5 million SNPs. Time to draw and save it, and
+file size:
+
+| | PNG | PDF |
+|---|--:|--:|
+| Every SNP as a dot | 30 s, 0.1 MB | 76 s, **119 MB** |
+| `big_data = TRUE` | 6 s, 0.1 MB | 6 s, **0.2 MB** |
+
+Measured once on a Mac, at 11 × 4.2 inches; your times will differ.
+
+- It works in `gwas_manhattan()` and `gwas_circular()`.
+- For a sharper background in large prints, raise the image size in pixels:
+  `options(gwasplot.raster_pixels = c(6000, 2500))`.
+- If you need a smaller **table** instead, `thin_gwas()` keeps every SNP with
+  p ≤ 0.01 and samples the rest. Do not use a thinned table for a Q-Q plot.
+
+## Hover for details
+
+```r
+# SNP, gene, position and p-value under the mouse (needs ggiraph)
 gwas_manhattan(gwas_example, interactive = TRUE)
 gwas_locus(fto_locus$gwas, chr = 16, ld = fto_locus$ld, interactive = TRUE)
 
-# Draw the background as one bitmap; significant SNPs stay sharp (needs scattermore)
-gwas_manhattan(my_gwas, big_data = TRUE)
-
-# Both: only the significant and highlighted SNPs respond to the mouse
+# Millions of SNPs: only the significant and highlighted ones respond
 gwas_manhattan(my_gwas, big_data = TRUE, interactive = TRUE)
 ```
 
