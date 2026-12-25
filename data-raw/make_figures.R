@@ -60,12 +60,6 @@ save_fig("locus", width = 8, height = 11.6, gwas_locus(
                   "1000 Genomes; genes from Ensembl.")
 ))
 
-save_fig("genes", width = 8, height = 2.1,
-         gwas_genes(fto_locus$genes, highlight = "FTO"))
-save_fig("ld", width = 8, height = 4.8,
-         gwas_ld(fto_locus$ld, subset(fto_locus$gwas, POS > 53.69e6 & POS < 53.91e6),
-                 lead = "rs1421085"))
-
 # The Q-Q plot needs every p-value, so it reads the full study (89 MB):
 # https://ftp.ebi.ac.uk/pub/databases/gwas/summary_statistics/GCST002001-GCST003000/GCST002783/harmonised/25673413-GCST002783-EFO_0004340.h.tsv.gz
 full <- commandArgs(trailingOnly = TRUE)[1]
