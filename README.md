@@ -491,4 +491,7 @@ Body mass index data: GIANT consortium, Locke et al. (2015), *Nature* 518,
 197–206, GWAS Catalog GCST002783. LD: 1000 Genomes Project 30x data,
 [Byrska-Bishop et al. (2022)](https://doi.org/10.1016/j.cell.2022.08.004). Genes: Ensembl.
 
+Logo: inspired by the New York artist [Jean-Michel Basquiat](https://en.wikipedia.org/wiki/Jean-Michel_Basquiat),
+with the skyline of Manhattan standing in for a Manhattan plot.
+
 MIT © gwasplot authors
