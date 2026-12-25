@@ -13,8 +13,8 @@
   `gwas_locus()`, `bands = hg38_bands` adds it between the genome and the SNPs.
 * These plots can be interactive. In `gwas_locus()`, hovering a SNP also lights up
   its line to the LD triangle.
-* `gwas_anchors()` returns where markers sit in a plot, for threads drawn with the
-  ggweave package.
+* `gwas_zoom()` opens several peaks at once: a shaded wedge leads from each peak to
+  its own panel below the genome.
 * New dataset `hg38_bands`: chromosome bands of the human genome.
 * `gwas_manhattan()` gains `known`: give it the variants already reported, and
   known and novel loci get their own colours, boxed labels and a key with counts.

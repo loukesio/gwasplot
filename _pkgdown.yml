@@ -21,6 +21,7 @@ reference:
   - title: One locus
     desc: Association, genes and linkage disequilibrium on one axis.
     contents:
+      - gwas_zoom
       - gwas_locus
       - gwas_ideogram
       - gwas_genes
@@ -32,7 +33,6 @@ reference:
       - gwas_top
       - gwas_table
       - gwas_known
-      - gwas_anchors
   - title: Large studies
     desc: Helpers for genome-wide data with millions of SNPs (see the
       "big_data" argument on the plots).

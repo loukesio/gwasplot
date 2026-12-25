@@ -82,26 +82,8 @@ table <- gwas_table(gwas_bmi, highlight = highlight_top(top_n = 8),
                     subtitle = "One lead SNP per 500 kb")
 gt::gtsave(table, "man/figures/table.png", zoom = 2, expand = 8)
 
-# Threads from peaks to zooms; needs a ggweave version with draw_canvas(margin =)
-if (requireNamespace("ggweave", quietly = TRUE) &&
-    "margin" %in% names(formals(ggweave::draw_canvas))) {
-  genes <- c("TMEM18", "FTO", "MC4R")
-  peaks <- highlight_top(genes = genes)
-  zoom <- function(g) {
-    snp <- gwas_bmi[match(g, gwas_bmi$gene), ]
-    gwas_chromosome(gwas_bmi, snp$CHR, xlim = snp$POS + c(-4e5, 4e5),
-                    highlight = highlight_top(genes = g), label = FALSE, title = g)
-  }
-  fig <- ggweave::canvas("AAA\nBCD", heights = c(1.15, 1), gap = 0.05)
-  fig <- ggweave::place(fig, "A", gwas_manhattan(gwas_bmi, highlight = peaks),
-                        anchors = gwas_anchors(gwas_bmi, peaks, id = "gene"))
-  for (i in 1:3) {
-    slot <- c("B", "C", "D")[i]
-    fig <- ggweave::place(fig, slot, zoom(genes[i]), anchors = gwas_anchors(
-      gwas_bmi, highlight_top(genes = genes[i]), "chromosome", id = "gene"))
-    fig <- ggweave::connect(fig, "A", slot, colour = "#013D5A", curvature = 0.12,
-                            lwd = 1.3)
-  }
-  ggweave::draw_canvas(fig, "man/figures/weave.png", dev_w = 11, dev_h = 7.5,
-                       dpi = 200, margin = 0.02)
-}
+save_fig("zoom", width = 10, height = 7, gwas_zoom(
+  gwas_bmi, highlight_top(genes = c("TMEM18", "FTO", "MC4R")),
+  title = "Three of the strongest loci for body mass index, up close",
+  subtitle = "Each panel shows 400 kb on either side of the lead SNP"
+))

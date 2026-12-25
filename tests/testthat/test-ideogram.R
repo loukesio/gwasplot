@@ -39,14 +39,3 @@ test_that("hovering a SNP reaches its line to the LD triangle", {
   hits <- gregexpr("data-id=['\"]rs1421085['\"]", w$x$html)[[1]]
   expect_gte(sum(hits > 0), 2)
 })
-
-test_that("anchors match the coordinates drawn", {
-  hl <- highlight_top(genes = c("FTO", "MC4R"))
-  a <- gwas_anchors(gwas_bmi, hl, id = "gene")
-  expect_setequal(a$id, c("FTO", "MC4R"))
-  prep <- .prepare_manhattan(validate_gwas(gwas_bmi))
-  expect_true(all(a$x %in% prep$cum_pos))
-  z <- gwas_anchors(gwas_bmi, hl, "chromosome", id = "gene")
-  expect_equal(z$x[z$id == "FTO"], gwas_bmi$POS[match("FTO", gwas_bmi$gene)] / 1e6)
-  expect_error(gwas_anchors(gwas_bmi, hl, id = "nope"), "not in")
-})

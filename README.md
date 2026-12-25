@@ -141,29 +141,21 @@ European samples from the 1000 Genomes Project.
 Add `interactive = TRUE` and the panels answer each other: hover a SNP and its line
 to the LD triangle lights up too.
 
-## Tie peaks to other plots
+## Zoom into several loci at once
 
-`gwas_anchors()` tells you where a marker sits in a plot. Hand the positions to
-[ggweave](https://github.com/loukesio/ggweave) and it draws a thread from each peak
-to any ggplot that shows the same gene: a zoom, a network, an expression plot.
+Each peak opens onto its own panel below. The panels follow genome order and share
+one y axis, so you can compare them directly.
 
 ```r
-# pak::pak("loukesio/ggweave")
-library(ggweave)
-fto <- highlight_top(genes = "FTO")
-
-canvas("AAB") |>
-  place("A", gwas_manhattan(gwas_bmi, highlight = fto),
-        anchors = gwas_anchors(gwas_bmi, fto, id = "gene")) |>
-  place("B", gwas_chromosome(gwas_bmi, chr = 16, xlim = c(53.4e6, 54.2e6), highlight = fto),
-        anchors = gwas_anchors(gwas_bmi, fto, plot = "chromosome", id = "gene")) |>
-  connect("A", "B") |>
-  draw_canvas()
+gwas_zoom(
+  gwas_bmi, highlight_top(genes = c("TMEM18", "FTO", "MC4R")),
+  title = "Three of the strongest loci for body mass index, up close"
+)
 ```
 
-The same idea with three genes ([code](data-raw/make_figures.R)):
+![A Manhattan plot of body mass index with shaded wedges opening from the TMEM18, FTO and MC4R peaks onto three zoomed panels below. FTO is about three times as tall as the other two.](man/figures/zoom.png)
 
-![A Manhattan plot of body mass index above three regional plots. Blue threads join the TMEM18, FTO and MC4R peaks to their own zoomed panels.](man/figures/weave.png)
+`gwas_zoom(gwas_bmi)` picks the three strongest loci for you.
 
 ## Go around a circle
 

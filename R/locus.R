@@ -218,21 +218,35 @@ gwas_locus <- function(data, chr, xlim = NULL, genes = NULL, ld = NULL,
   at <- if (is.null(at)) range(prep$cum_pos[here]) else offset + at
   full <- range(prep$cum_pos)
   w <- max(diff(at), 0.008 * diff(full)) / 2
+  man <- .shaded_manhattan(genome, mean(at) - w, mean(at) + w, threshold)
+  list(plot = man, at = at, full = full)
+}
+
+# Manhattan plot with the stretches `from` to `to` shaded behind the dots.
+.shaded_manhattan <- function(genome, from, to, threshold) {
   man <- gwas_manhattan(genome, threshold = threshold) +
     ggplot2::labs(x = NULL) +
     ggplot2::theme(plot.margin = ggplot2::margin(4, 14, 0, 12))
   mark <- ggplot2::ggplot() +
-    ggplot2::annotate("rect", xmin = mean(at) - w, xmax = mean(at) + w,
-                      ymin = 0, ymax = Inf, fill = "#EFEDEE")
+    ggplot2::annotate("rect", xmin = from, xmax = to, ymin = 0, ymax = Inf,
+                      fill = "#EFEDEE")
   man$layers <- c(mark$layers, man$layers)
-  list(plot = man, at = at, full = full)
+  man
 }
 
-# A wedge that opens from the stretch `at` to the full width of the next panel.
-.wedge_panel <- function(at, full, expand) {
-  edge <- full + c(-1, 1) * expand * diff(full)
-  wedge <- data.frame(x = c(at[1], at[2], edge[2], edge[1]), y = c(1, 1, 0, 0))
-  ggplot2::ggplot(wedge, ggplot2::aes(.data$x, .data$y)) +
+# Wedges that open from the stretches `at` onto the slots `onto` of the next
+# panel, by default its full width. Both are data frames with `from` and `to`.
+.wedge_panel <- function(at, full, expand, onto = NULL) {
+  if (!is.data.frame(at)) at <- data.frame(from = at[1], to = at[2])
+  if (is.null(onto)) {
+    edge <- full + c(-1, 1) * expand * diff(full)
+    onto <- data.frame(from = edge[1], to = edge[2])
+  }
+  wedge <- data.frame(
+    x = c(at$from, at$to, onto$to, onto$from),
+    y = rep(c(1, 1, 0, 0), each = nrow(at)), id = seq_len(nrow(at))
+  )
+  ggplot2::ggplot(wedge, ggplot2::aes(.data$x, .data$y, group = .data$id)) +
     ggplot2::geom_polygon(fill = "#EFEDEE") +
     ggplot2::scale_x_continuous(limits = full, oob = function(x, ...) x,
                                 expand = ggplot2::expansion(expand)) +
