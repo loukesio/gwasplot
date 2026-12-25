@@ -11,6 +11,7 @@ gwas_locus(
   genes = NULL,
   ld = NULL,
   genome = NULL,
+  bands = NULL,
   lead = NULL,
   highlight_genes = NULL,
   threshold = 5e-08,
@@ -38,6 +39,9 @@ the lead SNP.}
 \item{genome}{Optional GWAS table for the whole genome. When given, a
 Manhattan plot goes on top, with lines that open out onto the locus.}
 
+\item{bands}{Optional chromosome bands, such as \link{hg38_bands}. Adds an ideogram
+with the locus marked; see \code{\link[=gwas_ideogram]{gwas_ideogram()}}.}
+
 \item{lead}{SNP id of the lead SNP. By default the strongest SNP in the
 window.}
 
@@ -52,8 +56,8 @@ p-value get \code{significant_color}. Use \code{NULL} to omit both.}
 \item{label_by}{Text for the lead SNP: \code{"SNP"} (default), \code{"gene"} or
 \code{"both"}.}
 
-\item{interactive}{Logical; if \code{TRUE}, return an interactive \code{girafe}
-widget with hover tooltips (requires \pkg{ggiraph}).}
+\item{interactive}{Logical; if \code{TRUE}, return a \pkg{ggiraph} widget. Hover a
+SNP for its details, and its line to the LD triangle lights up with it.}
 
 \item{title, subtitle}{Optional plot title and subtitle.}
 }
@@ -62,8 +66,9 @@ A \pkg{patchwork} object, or a \code{\link[ggiraph:girafe]{ggiraph::girafe()}} h
 \code{interactive = TRUE}. Requires the \pkg{patchwork} package.
 }
 \description{
-Stacks up to four views on one shared position axis: the whole genome with
-the locus marked, the SNPs of the locus, the genes, and the LD triangle. Give
+Stacks up to five views: the whole genome, the chromosome with its bands, the
+SNPs of the locus, the genes, and the LD triangle. The last three share one
+position axis. Give
 only what you have; each part is optional except the association plot.
 }
 \details{
@@ -73,7 +78,7 @@ same scale as the triangle. SNPs without an LD value are drawn as crosses.
 \examples{
 if (requireNamespace("patchwork", quietly = TRUE)) {
   gwas_locus(fto_locus$gwas, chr = 16, genes = fto_locus$genes,
-             ld = fto_locus$ld, highlight_genes = "FTO")
+             ld = fto_locus$ld, bands = hg38_bands, highlight_genes = "FTO")
 }
 }
 \seealso{

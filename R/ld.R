@@ -102,11 +102,17 @@ ld_r2 <- function(genotypes) {
     top <- max(3, n * 0.11)
     link <- data.frame(x = snps$x, xend = slot, lead = snps$SNP %in% lead)
     seg <- ggplot2::aes(x = .data$x, xend = .data$xend, y = top, yend = 0.3)
+    line <- ggplot2::geom_segment
+    if (interactive) {
+      # The same id as the SNP above, so hovering either lights up both.
+      link$SNP <- snps$SNP
+      seg$data_id <- ggplot2::aes(data_id = .data$SNP)$data_id
+      seg$tooltip <- ggplot2::aes(tooltip = .data$SNP)$tooltip
+      line <- ggiraph::geom_segment_interactive
+    }
     p <- p +
-      ggplot2::geom_segment(seg, link[!link$lead, ], linewidth = 0.2,
-                            colour = "#B9B4BB") +
-      ggplot2::geom_segment(seg, link[link$lead, ], linewidth = 0.6,
-                            colour = .gwasplot_pal$ink)
+      line(seg, link[!link$lead, ], linewidth = 0.2, colour = "#B9B4BB") +
+      line(seg, link[link$lead, ], linewidth = 0.6, colour = .gwasplot_pal$ink)
   }
   p +
     ggplot2::scale_x_continuous(limits = xlim,

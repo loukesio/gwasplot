@@ -136,7 +136,7 @@ the colour of its LD with the lead SNP, the black diamond.
 
 ```{r locus, eval = requireNamespace("patchwork", quietly = TRUE), fig.width = 8, fig.height = 8.5, fig.alt = "Manhattan plot, SNPs, genes and LD triangle of the FTO locus on one axis."}
 gwas_locus(fto_locus$gwas, chr = 16, xlim = c(53.69e6, 53.91e6),
-           genes = fto_locus$genes, ld = fto_locus$ld, genome = gwas_bmi,
+           genes = fto_locus$genes, bands = hg38_bands, ld = fto_locus$ld, genome = gwas_bmi,
            highlight_genes = "FTO", label_by = "both")
 ```
 

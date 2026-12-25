@@ -16,6 +16,7 @@ test_that("static plots draw only text that every device supports", {
     ggplot2::ggplotGrob(gwas_qq(gwas_multi)),
     ggplot2::ggplotGrob(gwas_circular(gwas_multi, highlight = hl)),
     ggplot2::ggplotGrob(gwas_genes(fto_locus$genes)),
+    ggplot2::ggplotGrob(gwas_ideogram(16, mark = c(53.7e6, 53.9e6))),
     patchwork::patchworkGrob(gwas_locus(
       fto_locus$gwas, 16, c(53.7e6, 53.85e6), genes = fto_locus$genes,
       ld = fto_locus$ld, max_snps = 200))

@@ -9,7 +9,13 @@
   computes r2 from genotypes.
 * `gwas_locus()` stacks the genome, the SNPs of one locus, its genes and its LD on
   one axis. SNPs are coloured by their LD with the lead SNP.
-* These four plots can be interactive.
+* `gwas_ideogram()` draws a chromosome with its bands and marks a locus. In
+  `gwas_locus()`, `bands = hg38_bands` adds it between the genome and the SNPs.
+* These plots can be interactive. In `gwas_locus()`, hovering a SNP also lights up
+  its line to the LD triangle.
+* `gwas_anchors()` returns where markers sit in a plot, for threads drawn with the
+  ggweave package.
+* New dataset `hg38_bands`: chromosome bands of the human genome.
 * `gwas_manhattan()` gains `known`: give it the variants already reported, and
   known and novel loci get their own colours, boxed labels and a key with counts.
   `gwas_known()` returns the same result as a table.

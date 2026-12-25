@@ -110,7 +110,7 @@ gwas_chromosome(
 
 ## Tell the whole story of a locus
 
-`gwas_locus()` puts the genome, the SNPs, the genes and the linkage disequilibrium
+`gwas_locus()` puts the genome, the chromosome, the SNPs, the genes and the linkage disequilibrium
 (LD) on one page. SNPs are coloured by their LD with the lead SNP, on the same scale
 as the triangle.
 
@@ -120,21 +120,50 @@ gwas_locus(
   genes  = fto_locus$genes,   # gene track
   ld     = fto_locus$ld,      # LD triangle
   genome = gwas_bmi,          # Manhattan plot on top
+  bands  = hg38_bands,        # chromosome ideogram
   highlight_genes = "FTO", label_by = "both"
 )
 ```
 
-<img src="man/figures/locus.png" width="760" alt="Four stacked panels for FTO: a genome-wide Manhattan plot with a wedge opening from chromosome 16; the SNPs near 53.8 Mb, dark where they are in strong LD with rs1421085; a gene track with RPGRIP1L and FTO; and an LD triangle whose darkest block sits under the signal.">
+<img src="man/figures/locus.png" width="760" alt="Five stacked panels for FTO: a genome-wide Manhattan plot with a wedge opening from chromosome 16; an ideogram of that chromosome with band q12.2 marked; the SNPs near 53.8 Mb, dark where they are in strong LD with rs1421085; a gene track with RPGRIP1L and FTO; and an LD triangle whose darkest block sits under the signal.">
 
 Leave out any part you do not have, or draw one part alone:
 
 | Plot | Function | You need |
 |---|---|---|
+| Ideogram | `gwas_ideogram(16, mark = c(53.69e6, 53.91e6))` | nothing for human GRCh38; else chromosome lengths or a UCSC band table |
 | Gene track | `gwas_genes(genes)` | `gene`, `start`, `end`; optional `strand` and exon rows |
 | LD triangle | `gwas_ld(ld, data)` | an r² matrix, for example `ld_r2(genotypes)` |
 
 Use LD from a population that matches your study. `fto_locus` has the LD of 503
 European samples from the 1000 Genomes Project.
+
+Add `interactive = TRUE` and the panels answer each other: hover a SNP and its line
+to the LD triangle lights up too.
+
+## Tie peaks to other plots
+
+`gwas_anchors()` tells you where a marker sits in a plot. Hand the positions to
+[ggweave](https://github.com/loukesio/ggweave) and it draws a thread from each peak
+to any ggplot that shows the same gene: a zoom, a network, an expression plot.
+
+```r
+# pak::pak("loukesio/ggweave")
+library(ggweave)
+fto <- highlight_top(genes = "FTO")
+
+canvas("AAB") |>
+  place("A", gwas_manhattan(gwas_bmi, highlight = fto),
+        anchors = gwas_anchors(gwas_bmi, fto, id = "gene")) |>
+  place("B", gwas_chromosome(gwas_bmi, chr = 16, xlim = c(53.4e6, 54.2e6), highlight = fto),
+        anchors = gwas_anchors(gwas_bmi, fto, plot = "chromosome", id = "gene")) |>
+  connect("A", "B") |>
+  draw_canvas()
+```
+
+The same idea with three genes ([code](data-raw/make_figures.R)):
+
+![A Manhattan plot of body mass index above three regional plots. Blue threads join the TMEM18, FTO and MC4R peaks to their own zoomed panels.](man/figures/weave.png)
 
 ## Go around a circle
 
@@ -185,6 +214,35 @@ gwas_manhattan(my_gwas, big_data = TRUE, interactive = TRUE)
 
 Try the interactive plots in the
 [Get started guide](https://loukesio.github.io/gwasplot/articles/gwasplot.html).
+
+## How it compares
+
+Most of these plots exist somewhere in R. gwasplot puts them in one package, in one
+style, from one table.
+
+| | gwasplot | [qqman](https://cran.r-project.org/package=qqman) | [CMplot](https://cran.r-project.org/package=CMplot) | [topr](https://cran.r-project.org/package=topr) | [locuszoomr](https://cran.r-project.org/package=locuszoomr) | [karyoploteR](https://bioconductor.org/packages/karyoploteR) |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| Manhattan plot | ✓ | ✓ | ✓ | ✓ | in its browser app | ✓ |
+| Q-Q plot | ✓ | ✓ | ✓ | ✓ | – | – |
+| Circular, several traits | ✓ | – | ✓ | – | – | – |
+| Known and novel loci, coloured and counted | ✓ | – | – | – | – | – |
+| Locus with gene track | ✓ | – | – | ✓ | ✓ | ✓ |
+| SNPs coloured by LD | ✓ | – | – | ✓ | ✓ | – |
+| LD triangle under the locus | ✓ | – | – | – | – | – |
+| Chromosome ideogram | ✓ | – | – | – | – | ✓ |
+| Interactive | ✓ | – | – | – | ✓ | – |
+
+A dash means that we did not find it as a built-in feature in the package's reference
+manual in December 2026. Please [open an issue](https://github.com/loukesio/gwasplot/issues)
+if we missed something.
+
+**Choose another package when** you want LD, genes and recombination rates fetched for
+you (locuszoomr), many kinds of genomic tracks along chromosomes (karyoploteR), or a
+stable, long-established tool for a quick look (qqman). gwasplot is young, and you
+supply the LD and the genes yourself. For LD triangles alone there is also
+[LDheatmap](https://cran.r-project.org/package=LDheatmap), and for interactive
+Manhattan and Q-Q plots
+[manhattanly](https://cran.r-project.org/package=manhattanly).
 
 ## Use your own data
 

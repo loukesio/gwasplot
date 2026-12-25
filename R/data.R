@@ -96,3 +96,15 @@
 #'   mass index. *Nature Genetics* 42, 937-948. \doi{10.1038/ng.686}. GWAS
 #'   Catalog accession GCST000830. See `data-raw/bmi_known.R`.
 "bmi_known"
+
+#' Chromosome bands of the human genome (GRCh38)
+#'
+#' Cytogenetic bands of chromosomes 1 to 22, X and Y, for [gwas_ideogram()] and
+#' the `bands` argument of [gwas_locus()]. For other builds or species, read the
+#' matching UCSC cytoBand table, or give one row per chromosome.
+#'
+#' @format A data frame with one row per band: `chr`, `start` and `end` (base
+#'   pairs), `band` (such as `"q12.2"`) and `stain` (Giemsa stain).
+#' @source UCSC Genome Browser, table `cytoBandIdeo` for hg38. See
+#'   `data-raw/hg38_bands.R`.
+"hg38_bands"

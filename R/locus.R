@@ -1,7 +1,8 @@
 #' One locus in full: association, genes and LD
 #'
-#' Stacks up to four views on one shared position axis: the whole genome with
-#' the locus marked, the SNPs of the locus, the genes, and the LD triangle. Give
+#' Stacks up to five views: the whole genome, the chromosome with its bands, the
+#' SNPs of the locus, the genes, and the LD triangle. The last three share one
+#' position axis. Give
 #' only what you have; each part is optional except the association plot.
 #'
 #' With `ld`, SNPs are coloured by their \eqn{r^2} with the lead SNP, on the
@@ -14,6 +15,10 @@
 #' @param ld Optional square matrix of \eqn{r^2}; see [gwas_ld()].
 #' @param genome Optional GWAS table for the whole genome. When given, a
 #'   Manhattan plot goes on top, with lines that open out onto the locus.
+#' @param bands Optional chromosome bands, such as [hg38_bands]. Adds an ideogram
+#'   with the locus marked; see [gwas_ideogram()].
+#' @param interactive Logical; if `TRUE`, return a \pkg{ggiraph} widget. Hover a
+#'   SNP for its details, and its line to the LD triangle lights up with it.
 #' @param lead SNP id of the lead SNP. By default the strongest SNP in the
 #'   window.
 #' @param highlight_genes Names of genes to draw in the accent colour.
@@ -29,10 +34,11 @@
 #' @examples
 #' if (requireNamespace("patchwork", quietly = TRUE)) {
 #'   gwas_locus(fto_locus$gwas, chr = 16, genes = fto_locus$genes,
-#'              ld = fto_locus$ld, highlight_genes = "FTO")
+#'              ld = fto_locus$ld, bands = hg38_bands, highlight_genes = "FTO")
 #' }
 gwas_locus <- function(data, chr, xlim = NULL, genes = NULL, ld = NULL,
-                       genome = NULL, lead = NULL, highlight_genes = NULL,
+                       genome = NULL, bands = NULL,
+                       lead = NULL, highlight_genes = NULL,
                        threshold = 5e-8, max_snps = 120,
                        label_by = c("SNP", "gene", "both"),
                        interactive = FALSE, title = NULL, subtitle = NULL) {
@@ -63,9 +69,18 @@ gwas_locus <- function(data, chr, xlim = NULL, genes = NULL, ld = NULL,
   heights <- numeric(0)
 
   if (!is.null(genome)) {
-    top <- .overview_panels(genome, chr, xlim, threshold, interactive)
-    panels <- c(panels, top)
-    heights <- c(heights, 1.5, 0.45)
+    # With an ideogram the genome opens onto the chromosome, else onto the locus.
+    top <- .genome_panel(genome, chr, if (is.null(bands)) xlim, threshold)
+    panels <- c(panels, list(top$plot, .wedge_panel(top$at, top$full, 0.005)))
+    heights <- c(heights, 1.5, if (is.null(bands)) 0.45 else 0.3)
+  }
+  if (!is.null(bands)) {
+    b <- .check_bands(bands, chr)
+    panels <- c(panels, list(
+      .ideogram_panel(bands, chr, mb, interactive),
+      .wedge_panel(mb, c(min(b$start), max(b$end)), 0.01)
+    ))
+    heights <- c(heights, 0.42, 0.35)
   }
 
   if (!is.null(ld)) {
@@ -190,8 +205,9 @@ gwas_locus <- function(data, chr, xlim = NULL, genes = NULL, ld = NULL,
     theme_gwasplot()
 }
 
-# Whole-genome plot plus the wedge that opens from the locus to the full width.
-.overview_panels <- function(genome, chr, xlim, threshold, interactive) {
+# Whole-genome plot with `at` (base pairs on `chr`) shaded behind the dots.
+# Returns the plot, the shaded stretch and the full range in plot coordinates.
+.genome_panel <- function(genome, chr, at, threshold) {
   genome <- validate_gwas(genome)
   prep <- .prepare_manhattan(genome)
   here <- .on_chr(prep$CHR, chr)
@@ -199,30 +215,28 @@ gwas_locus <- function(data, chr, xlim = NULL, genes = NULL, ld = NULL,
     stop(sprintf("Chromosome '%s' is not in `genome`.", chr), call. = FALSE)
   }
   offset <- prep$cum_pos[here][1] - prep$POS[here][1]
-  at <- offset + xlim
+  at <- if (is.null(at)) range(prep$cum_pos[here]) else offset + at
   full <- range(prep$cum_pos)
-
-  # Only the wedge and the significant SNPs carry colour; hover stays with the
-  # locus below, which keeps the widget small.
+  w <- max(diff(at), 0.008 * diff(full)) / 2
   man <- gwas_manhattan(genome, threshold = threshold) +
     ggplot2::labs(x = NULL) +
     ggplot2::theme(plot.margin = ggplot2::margin(4, 14, 0, 12))
-
-  # The marker goes behind the dots, so it never hides the tower it points to.
   mark <- ggplot2::ggplot() +
-    ggplot2::geom_vline(xintercept = mean(at), linewidth = 2.5,
-                        colour = "#EFEDEE")
+    ggplot2::annotate("rect", xmin = mean(at) - w, xmax = mean(at) + w,
+                      ymin = 0, ymax = Inf, fill = "#EFEDEE")
   man$layers <- c(mark$layers, man$layers)
+  list(plot = man, at = at, full = full)
+}
 
-  edge <- full + c(-1, 1) * 0.005 * diff(full)
+# A wedge that opens from the stretch `at` to the full width of the next panel.
+.wedge_panel <- function(at, full, expand) {
+  edge <- full + c(-1, 1) * expand * diff(full)
   wedge <- data.frame(x = c(at[1], at[2], edge[2], edge[1]), y = c(1, 1, 0, 0))
-  zoom <- ggplot2::ggplot(wedge, ggplot2::aes(.data$x, .data$y)) +
+  ggplot2::ggplot(wedge, ggplot2::aes(.data$x, .data$y)) +
     ggplot2::geom_polygon(fill = "#EFEDEE") +
-    ggplot2::scale_x_continuous(limits = full,
-                                oob = function(x, ...) x,
-                                expand = ggplot2::expansion(0.005)) +
+    ggplot2::scale_x_continuous(limits = full, oob = function(x, ...) x,
+                                expand = ggplot2::expansion(expand)) +
     ggplot2::scale_y_continuous(expand = ggplot2::expansion(0)) +
     ggplot2::theme_void() +
     ggplot2::theme(plot.margin = ggplot2::margin(0, 14, 0, 12))
-  list(man, zoom)
 }
