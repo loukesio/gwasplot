@@ -27,7 +27,7 @@ name is useful, and `gene` is optional: fill it in for the SNPs you want to name
 
 This is `gwas_bmi`, the real data behind most plots on this page:
 
-| SNP | CHR | POS | P | gene |
+| SNP | **CHR** | **POS** | **P** | gene |
 |---|--:|--:|--:|---|
 | rs3753348 | 1 | 1208277 | 0.94 | |
 | rs12044597 | 1 | 1777362 | 1.01e-06 | |
@@ -52,21 +52,28 @@ which column is which:
 my_gwas <- validate_gwas(my_gwas, chr = "chromosome_id", p = "my_pvalue")
 ```
 
-**The same table is enough for most plots.** Some need one thing more:
+Every section below starts with the table its function needs. Columns in **bold** are
+required. Positions in all tables must come from the same genome build; the examples
+use GRCh38.
 
-| Plot | Function | Besides your GWAS table |
-|---|---|---|
-| Manhattan, Q-Q, one chromosome | `gwas_manhattan()`, `gwas_qq()`, `gwas_chromosome()` | nothing |
-| Several loci, zoomed | `gwas_zoom()` | nothing |
-| Circular, one ring per trait | `gwas_circular()` | a `trait` column for more than one ring |
-| Known and novel loci | `gwas_manhattan(known = )` | reported SNPs: names, or `CHR` and `POS` |
-| One locus in full | `gwas_locus()` | any of: genes, an LD matrix, chromosome bands |
-
-To see what each extra table looks like, print the examples that come with the package:
-`bmi_known`, `fto_locus$genes`, `fto_locus$ld` and `hg38_bands`. Positions must all come
-from the same genome build; these examples use GRCh38.
+| Function | Tables you give it |
+|---|---|
+| `gwas_manhattan()`, `gwas_qq()`, `gwas_chromosome()`, `gwas_zoom()`, `gwas_circular()`, `gwas_table()` | [GWAS](#what-you-need) |
+| `gwas_manhattan(known = )`, `gwas_known()` | GWAS + [known loci](#separate-known-from-novel-loci) |
+| `gwas_locus()` | GWAS + any of [genes](#genes), [LD](#linkage-disequilibrium), [bands](#chromosome-bands) |
+| `gwas_genes()` | [genes](#genes) |
+| `gwas_ld()` | [LD](#linkage-disequilibrium) |
+| `gwas_ideogram()` | [bands](#chromosome-bands); human bands are included |
 
 ## Start with one line
+
+**Data:** the GWAS table. Without a `SNP` column, SNPs are named by position, such as
+`16:53767042`.
+
+| SNP | **CHR** | **POS** | **P** | gene |
+|---|--:|--:|--:|---|
+| rs1421085 | 16 | 53767042 | 2.17e-158 | FTO |
+| rs6567160 | 18 | 60161902 | 6.68e-59 | MC4R |
 
 The package ships with real results for body mass index
 ([Locke et al. 2015](https://doi.org/10.1038/nature14177)), thinned to 58,406 SNPs.
@@ -86,6 +93,13 @@ Without any settings you get:
 - the threshold written next to its line.
 
 ## Check the p-values
+
+**Data:** the GWAS table, with **all** SNPs of the study and not only the significant ones.
+
+| SNP | **CHR** | **POS** | **P** |
+|---|--:|--:|--:|
+| rs3753348 | 1 | 1208277 | 0.94 |
+| rs12044597 | 1 | 1777362 | 1.01e-06 |
 
 ```r
 gwas_qq(my_gwas)
@@ -126,6 +140,17 @@ separated by distance (`window = 5e5`), not by linkage disequilibrium.
 
 ## Separate known from novel loci
 
+**Data:** the GWAS table, plus a table of the loci already reported, one row each:
+
+| SNP | **CHR** | **POS** |
+|---|--:|--:|
+| rs2867125 | 2 | 622827 |
+| rs1558902 | 16 | 53769662 |
+| rs571312 | 18 | 60172536 |
+
+A plain list of names, `known = c("rs2867125", "rs1558902")`, also works for SNPs that
+are in your GWAS table.
+
 Give `known` a list of variants already reported, such as a GWAS Catalog download.
 Loci within 500 kb of one of them are **known**; the rest are **novel**.
 
@@ -144,6 +169,13 @@ nearest known variant and its distance.
 
 ## Zoom into one locus
 
+**Data:** the GWAS table. You add the chromosome and, if you like, a window in base pairs.
+
+| SNP | **CHR** | **POS** | **P** | gene |
+|---|--:|--:|--:|---|
+| rs9940700 | 16 | 53761497 | 0.151 | |
+| rs1421085 | 16 | 53767042 | 2.17e-158 | FTO |
+
 ```r
 gwas_chromosome(
   gwas_bmi, chr = 16, xlim = c(53.2e6, 54.4e6),
@@ -155,6 +187,9 @@ gwas_chromosome(
 ![Regional plot of chromosome 16 from 53.2 to 54.4 Mb. Magenta SNPs form one narrow tower near 53.8 Mb, topped by rs1421085 at FTO.](man/figures/chromosome.png)
 
 ## Tell the whole story of a locus
+
+**Data:** the GWAS table of the region. Add any of the three tables
+[below](#genes); each one adds a panel.
 
 `gwas_locus()` puts the genome, the chromosome, the SNPs, the genes and the linkage disequilibrium
 (LD) on one page. SNPs are coloured by their LD with the lead SNP, on the same scale
@@ -173,21 +208,70 @@ gwas_locus(
 
 <img src="man/figures/locus.png" width="760" alt="Five stacked panels for FTO: a genome-wide Manhattan plot with a wedge opening from chromosome 16; an ideogram of that chromosome with band q12.2 marked; the SNPs near 53.8 Mb, dark where they are in strong LD with rs1421085; a gene track with RPGRIP1L and FTO; and an LD triangle whose darkest block sits under the signal.">
 
-Leave out any part you do not have, or draw one part alone:
-
-| Plot | Function | You need |
-|---|---|---|
-| Ideogram | `gwas_ideogram(16, mark = c(53.69e6, 53.91e6))` | nothing for human GRCh38; else chromosome lengths or a UCSC band table |
-| Gene track | `gwas_genes(genes)` | `gene`, `start`, `end`; optional `strand` and exon rows |
-| LD triangle | `gwas_ld(ld, data)` | an r² matrix, for example `ld_r2(genotypes)` |
-
 Use LD from a population that matches your study. `fto_locus` has the LD of 503
 European samples from the 1000 Genomes Project.
+
+### Genes
+
+One row per gene. Extra rows with type `exon` draw the exons, and `strand` draws the
+arrow. This is `fto_locus$genes`; draw it alone with `gwas_genes(fto_locus$genes)`.
+
+| **gene** | **start** | **end** | strand | type |
+|---|--:|--:|:-:|---|
+| FTO | 53701692 | 54158512 | + | gene |
+| FTO | 53704156 | 53704229 | + | exon |
+| FTO | 53810140 | 53810217 | + | exon |
+
+### Linkage disequilibrium
+
+A matrix of r² between 0 and 1, with the SNP names on both sides. They must match the
+`SNP` column of the GWAS table. This is `fto_locus$ld`; draw it alone with
+`gwas_ld(fto_locus$ld)`.
+
+| | rs1421085 | rs9939609 | rs17192524 |
+|---|--:|--:|--:|
+| **rs1421085** | 1.00 | 0.92 | 0.00 |
+| **rs9939609** | 0.92 | 1.00 | 0.00 |
+| **rs17192524** | 0.00 | 0.00 | 1.00 |
+
+No matrix yet? `ld_r2()` computes it from genotypes: one row per sample, one column per
+SNP, counting alleles as 0, 1 or 2.
+
+| rs1 | rs2 |
+|--:|--:|
+| 0 | 0 |
+| 1 | 1 |
+| 2 | 2 |
+| 1 | 2 |
+
+### Chromosome bands
+
+Human bands are included as `hg38_bands`; draw one chromosome with `gwas_ideogram(16)`.
+
+| **chr** | **start** | **end** | band | stain |
+|---|--:|--:|---|---|
+| 16 | 47000000 | 52600000 | q12.1 | gneg |
+| 16 | 52600000 | 56000000 | q12.2 | gpos50 |
+
+For other species, one row per chromosome with its length is enough:
+
+| **chr** | **start** | **end** |
+|---|--:|--:|
+| 4 | 0 | 250000000 |
+
+### Hover across panels
 
 Add `interactive = TRUE` and the panels answer each other: hover a SNP and its line
 to the LD triangle lights up too.
 
 ## Zoom into several loci at once
+
+**Data:** the GWAS table. `gene` gives each panel its name; without it you get the SNP name.
+
+| SNP | **CHR** | **POS** | **P** | gene |
+|---|--:|--:|--:|---|
+| rs13021737 | 2 | 632348 | 5.44e-54 | TMEM18 |
+| rs1421085 | 16 | 53767042 | 2.17e-158 | FTO |
 
 Each peak opens onto its own panel below. The panels follow genome order and share
 one y axis, so you can compare them directly.
@@ -204,6 +288,15 @@ gwas_zoom(
 `gwas_zoom(gwas_bmi)` picks the three strongest loci for you.
 
 ## Go around a circle
+
+**Data:** the GWAS table. For several rings, stack the studies on top of each other and
+say in `trait` which rows belong to which. This is `gwas_multi`:
+
+| SNP | **CHR** | **POS** | **P** | gene | trait |
+|---|--:|--:|--:|---|---|
+| rs4052 | 17 | 85127067 | 7.22e-19 | GENE17340 | height |
+| rs3623 | 15 | 87869323 | 2.71e-17 | GENE15351 | bmi |
+| rs801 | 3 | 92086227 | 2.35e-22 | GENE03368 | glucose |
 
 One strong locus can flatten all the others. `ymax` caps the scale, and anything
 beyond it becomes a triangle at the edge.
@@ -225,6 +318,13 @@ gwas_circular(gwas_multi, highlight = highlight_top(top_n = 1, by = "trait"))
 `gwas_multi` is simulated.
 
 ## Make a matching table
+
+**Data:** the GWAS table.
+
+| SNP | **CHR** | **POS** | **P** | gene |
+|---|--:|--:|--:|---|
+| rs1421085 | 16 | 53767042 | 2.17e-158 | FTO |
+| rs6567160 | 18 | 60161902 | 6.68e-59 | MC4R |
 
 `gwas_table()` takes the same `highlight` as the plots, so the figure and the
 table always agree. `gwas_top()` returns the same rows as a plain tibble.
