@@ -1,4 +1,4 @@
-# gwasplot
+# gwasplot <img src="man/figures/logo.png" align="right" width="200" alt="gwasplot logo: a black hexagon with paint-splash towers in yellow, blue and red, crossing a dashed line">
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/loukesio/gwasplot/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/loukesio/gwasplot/actions/workflows/R-CMD-check.yaml)
