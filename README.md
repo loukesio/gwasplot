@@ -1,4 +1,4 @@
-# gwasplot <img src="man/figures/logo.png" align="right" width="200" alt="gwasplot logo: a black hexagon with paint-splash towers in yellow, blue and red, crossing a dashed line">
+# gwasplot <img src="man/figures/logo.png" align="right" width="400" alt="gwasplot logo: a white hexagon with a painted city skyline that is also a Manhattan plot; the tallest tower crosses a dashed line">
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/loukesio/gwasplot/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/loukesio/gwasplot/actions/workflows/R-CMD-check.yaml)
@@ -11,14 +11,14 @@ circular plots where the signal is easy to see: the genome in grey, everything a
 significance line in colour, and one label per locus. Every static plot is a
 ggplot, so you can keep adding layers, labels and themes.
 
-![Manhattan plot of body mass index: grey dots along chromosomes 1 to 22, with SNPs above a dashed line at 5e-8 in magenta. The axis is cut at 65, and FTO on chromosome 16 is a triangle marked 158; MC4R, TMEM18, GNPDA2 and TFAP2B are also named.](man/figures/manhattan.png)
-
 ## Install
 
 ```r
 # install.packages("pak")
 pak::pak("loukesio/gwasplot")
 ```
+
+![Manhattan plot of body mass index: grey dots along chromosomes 1 to 22, with SNPs above a dashed line at 5e-8 in magenta. The axis is cut at 65, and FTO on chromosome 16 is a triangle marked 158; MC4R, TMEM18, GNPDA2 and TFAP2B are also named.](man/figures/manhattan.png)
 
 ## What you need
 
