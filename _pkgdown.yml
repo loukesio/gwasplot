@@ -12,11 +12,18 @@ navbar:
 
 reference:
   - title: Plots
-    desc: The three GWAS plot types.
+    desc: The whole genome, one chromosome, and the check of the p-values.
     contents:
       - gwas_manhattan
       - gwas_chromosome
       - gwas_circular
+      - gwas_qq
+  - title: One locus
+    desc: Association, genes and linkage disequilibrium on one axis.
+    contents:
+      - gwas_locus
+      - gwas_genes
+      - gwas_ld
   - title: Top markers and tables
     desc: Select, tabulate and highlight the strongest associations.
     contents:
@@ -28,6 +35,10 @@ reference:
       "big_data" argument on the plots).
     contents:
       - thin_gwas
+  - title: Statistics
+    contents:
+      - gwas_lambda
+      - ld_r2
   - title: Data contract and helpers
     contents:
       - validate_gwas
@@ -37,6 +48,7 @@ reference:
   - title: Example datasets
     contents:
       - gwas_bmi
+      - fto_locus
       - gwas_example
       - gwas_multi
 

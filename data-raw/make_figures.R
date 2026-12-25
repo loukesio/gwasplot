@@ -40,6 +40,37 @@ save_fig("circular-multi", width = 8, height = 7.4, gwas_circular(
   subtitle = "Simulated data. The strongest locus per trait is named"
 ))
 
+save_fig("locus", width = 9, height = 9.6, gwas_locus(
+  fto_locus$gwas, chr = 16, xlim = c(53.69e6, 53.91e6),
+  genes = fto_locus$genes, ld = fto_locus$ld, genome = gwas_bmi,
+  highlight_genes = "FTO", label_by = "both",
+  title = "The FTO signal follows one block of linked SNPs",
+  subtitle = "Body mass index. SNPs are coloured by their LD with rs1421085"
+) + patchwork::plot_annotation(
+  caption = paste("Data: Locke et al. 2015; LD from 503 European samples,",
+                  "1000 Genomes; genes from Ensembl.")
+))
+
+save_fig("genes", width = 8.5, height = 2.1,
+         gwas_genes(fto_locus$genes, highlight = "FTO"))
+save_fig("ld", width = 8, height = 4.8,
+         gwas_ld(fto_locus$ld, subset(fto_locus$gwas, POS > 53.69e6 & POS < 53.91e6),
+                 lead = "rs1421085"))
+
+# The Q-Q plot needs every p-value, so it reads the full study (89 MB):
+# https://ftp.ebi.ac.uk/pub/databases/gwas/summary_statistics/GCST002001-GCST003000/GCST002783/harmonised/25673413-GCST002783-EFO_0004340.h.tsv.gz
+full <- commandArgs(trailingOnly = TRUE)[1]
+if (!is.na(full)) {
+  bmi <- data.table::fread(cmd = paste("gzip -dc", shQuote(full)),
+                           select = c("hm_rsid", "hm_chrom", "hm_pos", "p_value"))
+  bmi <- validate_gwas(as.data.frame(bmi), snp = "hm_rsid", chr = "hm_chrom",
+                       pos = "hm_pos", p = "p_value")
+  bmi <- bmi[bmi$CHR %in% 1:22, ]
+  save_fig("qq", width = 5.6, height = 5.8, gwas_qq(
+    bmi, title = "Far more strong signals than chance predicts"
+  ) + labs(caption = "Data: GIANT, Locke et al. 2015, all autosomal SNPs"))
+}
+
 table <- gwas_table(gwas_bmi, highlight = highlight_top(top_n = 8),
                     title = "Eight strongest loci for body mass index",
                     subtitle = "One lead SNP per 500 kb")

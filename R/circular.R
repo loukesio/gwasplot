@@ -236,8 +236,7 @@ gwas_circular <- function(data,
       stats::setNames(significant_color %||% .gwasplot_pal$accent, traits)
     )
   } else {
-    pal <- colors %||% c("#B4405F", "#013D5A", "#B26A00", "#2E8C8C",
-                         "#6B5790", "#68656C")
+    pal <- colors %||% .trait_pal
     sig_cols <- stats::setNames(rep(pal, length.out = n_ring), traits)
     bg_cols <- if (show_sig) .tint(sig_cols, 0.6) else sig_cols
     names(bg_cols) <- paste0("bg", traits)

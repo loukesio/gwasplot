@@ -24,6 +24,7 @@ gwas_bmi <- validate_gwas(data.frame(
   SNP = snps$snp, CHR = snps$chr, POS = snps$pos, P = snps$p,
   gene = unname(named[snps$snp])
 ))
+attr(gwas_bmi, "thinned_from") <- 2549297L   # lets gwas_qq() warn
 print(gwas_bmi)
 cat(sum(gwas_bmi$P < 5e-8), "genome-wide significant\n")
 usethis::use_data(gwas_bmi, overwrite = TRUE, compress = "xz")

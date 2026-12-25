@@ -1,5 +1,17 @@
 # gwasplot 0.0.0.9000
 
+## New plots
+
+* `gwas_qq()` draws a Q-Q plot with a confidence band and the genomic inflation
+  factor, which `gwas_lambda()` also returns on its own.
+* `gwas_genes()` draws a gene track with exons and direction.
+* `gwas_ld()` draws a triangle heat map of linkage disequilibrium, and `ld_r2()`
+  computes r2 from genotypes.
+* `gwas_locus()` stacks the genome, the SNPs of one locus, its genes and its LD on
+  one axis. SNPs are coloured by their LD with the lead SNP.
+* All four can be interactive.
+* New dataset `fto_locus` with real association, LD and genes around FTO.
+
 ## New look
 
 * `gwas_manhattan()`, `gwas_chromosome()` and `gwas_circular()` now draw the

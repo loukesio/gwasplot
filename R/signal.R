@@ -11,6 +11,10 @@
   suggestive = "#8F8A94"
 )
 
+# One colour per trait, for rings and Q-Q lines.
+.trait_pal <- c("#B4405F", "#013D5A", "#B26A00", "#2E8C8C", "#6B5790",
+                "#68656C")
+
 # Greedy distance clumping: walk the markers from smallest P upwards and keep
 # one if no stronger marker already kept lies within `window` bp of it in the
 # same `group` (chromosome, or trait x chromosome). Stops after `n` loci.

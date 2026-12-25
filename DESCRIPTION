@@ -24,6 +24,7 @@ Suggests:
     ggrepel,
     gt,
     knitr,
+    patchwork,
     rmarkdown,
     scattermore,
     testthat (>= 3.0.0)

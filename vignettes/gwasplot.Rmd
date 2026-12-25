@@ -25,7 +25,7 @@ library(gwasplot)
 
 **gwasplot** turns a tidy table of GWAS summary statistics into
 publication-ready and interactive figures. This vignette walks through the
-data contract, the three plot types, top-marker highlighting, interactivity,
+data contract, the plot types, top-marker highlighting, interactivity,
 and the top-hits table.
 
 ## The data contract
@@ -45,9 +45,10 @@ validate_gwas(raw)
 ```
 
 All the plotting functions call `validate_gwas()` internally, so you can pass
-raw data directly. Three datasets ship with the package:
+raw data directly. Four datasets ship with the package:
 
 * `gwas_bmi`: real results for body mass index (Locke et al. 2015), thinned;
+* `fto_locus`: one locus of that study with its genes and LD;
 * `gwas_example`: one simulated trait;
 * `gwas_multi`: three simulated traits.
 
@@ -65,6 +66,18 @@ Chromosomes are laid end-to-end in two alternating greys. Every SNP above the
 dashed genome-wide line (`5e-8`) is coloured, and the larger ringed dots are
 lead SNPs: the strongest SNP within 500 kb. Add a second, dotted line with
 `suggestive = 1e-5`.
+
+## Q-Q plot
+
+A Q-Q plot compares the p-values with what chance alone would give. The grey band
+is a 95% pointwise interval and $\lambda$ is the genomic inflation factor.
+
+```{r qq, fig.width = 5, fig.height = 5, fig.alt = "Q-Q plot of the simulated study; the tail rises above the diagonal."}
+gwas_qq(gwas_example)
+```
+
+Use every tested marker. `gwas_bmi` is thinned by p-value, so `gwas_qq()` warns if
+you try it there.
 
 ## Highlighting top markers
 
@@ -94,6 +107,26 @@ gwas_manhattan(gwas_example, highlight = highlight_top(top_n = 1, by = "CHR"),
 ```{r chromosome, fig.width = 7}
 gwas_chromosome(gwas_bmi, chr = 16, xlim = c(53.2e6, 54.4e6),
                 highlight = highlight_top(genes = "FTO"), label_by = "both")
+```
+
+## Genes and LD: one locus in full
+
+Start with the association plot alone, and add the parts you have. Each SNP takes
+the colour of its LD with the lead SNP, the black diamond.
+
+```{r locus, eval = requireNamespace("patchwork", quietly = TRUE), fig.width = 8, fig.height = 8.5, fig.alt = "Manhattan plot, SNPs, genes and LD triangle of the FTO locus on one axis."}
+gwas_locus(fto_locus$gwas, chr = 16, xlim = c(53.69e6, 53.91e6),
+           genes = fto_locus$genes, ld = fto_locus$ld, genome = gwas_bmi,
+           highlight_genes = "FTO", label_by = "both")
+```
+
+The gene track and the LD triangle also work alone, with `gwas_genes()` and
+`gwas_ld()`. If you have genotypes instead of $r^2$, `ld_r2()` computes it:
+
+```{r ld-r2}
+genotypes <- cbind(rs1 = c(0, 1, 2, 1, 0), rs2 = c(0, 1, 2, 2, 0),
+                   rs3 = c(2, 0, 1, 0, 1))
+round(ld_r2(genotypes), 2)
 ```
 
 ## Circular plots with multiple rings
@@ -129,7 +162,7 @@ gwas_circular(gwas_bmi, ymax = 60, highlight = highlight_top(top_n = 6))
 
 ## Interactive plots
 
-Pass `interactive = TRUE` to any of the three plots to turn it into a
+Pass `interactive = TRUE` to any plot to turn it into a
 [ggiraph](https://davidgohel.github.io/ggiraph/) htmlwidget. Every point then
 carries a hover tooltip with its **SNP, gene, chromosome, position and
 p-value**; you can also **scroll to zoom** and **drag to pan**, and hovering
@@ -172,6 +205,17 @@ Zooming into a region and hovering is a quick way to inspect a locus:
 ```{r int-chrom, eval = requireNamespace("ggiraph", quietly = TRUE), fig.width = 7}
 gwas_chromosome(gwas_bmi, chr = 16, xlim = c(53.2e6, 54.4e6),
                 highlight = highlight_top(genes = "FTO"), interactive = TRUE)
+```
+
+### Interactive locus
+
+Hover a SNP for its p-value and its $r^2$ with the lead, or a cell of the triangle
+for its two SNPs.
+
+```{r int-locus, eval = requireNamespace("ggiraph", quietly = TRUE) && requireNamespace("patchwork", quietly = TRUE), fig.width = 8}
+gwas_locus(fto_locus$gwas, chr = 16, xlim = c(53.74e6, 53.84e6),
+           genes = fto_locus$genes, ld = fto_locus$ld, max_snps = 50,
+           highlight_genes = "FTO", interactive = TRUE)
 ```
 
 ## Very large studies (millions of SNPs)

@@ -6,8 +6,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE.md)
 <!-- badges: end -->
 
-**gwasplot** turns a table of GWAS results into Manhattan, regional and circular
-plots where the signal is easy to see: the genome in grey, everything above the
+**gwasplot** turns a table of GWAS results into Manhattan, Q-Q, regional, LD and
+circular plots where the signal is easy to see: the genome in grey, everything above the
 significance line in colour, and one label per locus. Every static plot is a
 ggplot, so you can keep adding layers, labels and themes.
 
@@ -38,6 +38,18 @@ Without any settings you get:
 - SNPs that pass 5 × 10⁻⁸ in colour, and the rest in two greys by chromosome;
 - a larger, ringed dot on the **lead SNP** of each locus, the strongest within 500 kb;
 - the threshold written next to its line.
+
+## Check the p-values
+
+```r
+gwas_qq(my_gwas)
+```
+
+<img src="man/figures/qq.png" width="430" alt="Q-Q plot of 2.5 million body mass index p-values. Observed values rise far above the dashed diagonal; lambda is 1.11.">
+
+The dashed diagonal is what chance gives. λ is the genomic inflation factor, also
+available from `gwas_lambda()`. A Q-Q plot needs **every** p-value, so this figure
+uses the full study, not the thinned `gwas_bmi`.
 
 ## Name the loci that matter
 
@@ -78,6 +90,34 @@ gwas_chromosome(
 
 ![Regional plot of chromosome 16 from 53.2 to 54.4 Mb. Magenta SNPs form one narrow tower near 53.8 Mb, topped by rs1421085 at FTO.](man/figures/chromosome.png)
 
+## Tell the whole story of a locus
+
+`gwas_locus()` puts the genome, the SNPs, the genes and the linkage disequilibrium
+(LD) on one page. SNPs are coloured by their LD with the lead SNP, on the same scale
+as the triangle.
+
+```r
+gwas_locus(
+  fto_locus$gwas, chr = 16, xlim = c(53.69e6, 53.91e6),
+  genes  = fto_locus$genes,   # gene track
+  ld     = fto_locus$ld,      # LD triangle
+  genome = gwas_bmi,          # Manhattan plot on top
+  highlight_genes = "FTO", label_by = "both"
+)
+```
+
+<img src="man/figures/locus.png" width="760" alt="Four stacked panels for FTO: a genome-wide Manhattan plot with a wedge opening from chromosome 16; the SNPs near 53.8 Mb, dark where they are in strong LD with rs1421085; a gene track with RPGRIP1L and FTO; and an LD triangle whose darkest block sits under the signal.">
+
+Leave out any part you do not have, or draw one part alone:
+
+| Plot | Function | You need |
+|---|---|---|
+| Gene track | `gwas_genes(genes)` | `gene`, `start`, `end`; optional `strand` and exon rows |
+| LD triangle | `gwas_ld(ld, data)` | an r² matrix, for example `ld_r2(genotypes)` |
+
+Use LD from a population that matches your study. `fto_locus` has the LD of 503
+European samples from the 1000 Genomes Project.
+
 ## Go around a circle
 
 One strong locus can flatten all the others. `ymax` caps the scale, and anything
@@ -116,6 +156,7 @@ gwas_table(gwas_bmi, highlight = highlight_top(top_n = 8),
 ```r
 # Hover for SNP, gene, position and p-value (needs ggiraph)
 gwas_manhattan(gwas_example, interactive = TRUE)
+gwas_locus(fto_locus$gwas, chr = 16, ld = fto_locus$ld, interactive = TRUE)
 
 # Draw the background as one bitmap; significant SNPs stay sharp (needs scattermore)
 gwas_manhattan(my_gwas, big_data = TRUE)
@@ -157,6 +198,7 @@ options(gwasplot.family = "Roboto Condensed")      # one font for every plot
 - [ggvolc](https://github.com/loukesio/ggvolc), the sister package for volcano plots
 
 Body mass index data: GIANT consortium, Locke et al. (2015), *Nature* 518,
-197–206, GWAS Catalog GCST002783.
+197–206, GWAS Catalog GCST002783. LD: 1000 Genomes Project 30x data,
+[Byrska-Bishop et al. (2022)](https://doi.org/10.1016/j.cell.2022.08.004). Genes: Ensembl.
 
 MIT © gwasplot authors
