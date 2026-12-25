@@ -604,7 +604,7 @@ data, [Byrska-Bishop et
 al. (2022)](https://doi.org/10.1016/j.cell.2022.08.004). Genes: Ensembl.
 
 Logo: inspired by the New York artist [Jean-Michel
-Basquiat](https://en.wikipedia.org/wiki/Jean-Michel_Basquiat), with the
-skyline of Manhattan standing in for a Manhattan plot.
+Basquiat](https://en.wikipedia.org/wiki/Jean-Michel_Basquiat), with
+splashes of paint as the towers of a Manhattan plot.
 
 MIT © gwasplot authors
