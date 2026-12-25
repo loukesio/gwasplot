@@ -26,7 +26,8 @@ simulate_gwas(
 - snps_per_chr:
 
   Approximate number of SNPs per chromosome. Chromosome lengths (and
-  hence SNP counts) taper for higher-numbered chromosomes.
+  hence SNP counts) taper for higher-numbered chromosomes, and each peak
+  adds up to 46 linked markers.
 
 - n_peaks:
 
@@ -54,11 +55,11 @@ columns `SNP`, `CHR`, `POS`, `P`, `gene`, and (when `traits` has length
 head(simulate_gwas(n_chr = 5, snps_per_chr = 200, seed = 1))
 #> # A tibble: 6 × 5
 #>   SNP     CHR     POS      P gene     
-#>   <chr> <int>   <int>  <dbl> <chr>    
-#> 1 rs1       1  982457 0.636  GENE01457
-#> 2 rs2       1 1188113 0.0654 GENE01113
-#> 3 rs3       1 1846862 0.128  GENE01862
-#> 4 rs4       1 2007022 0.493  GENE01022
-#> 5 rs5       1 2108412 0.663  GENE01412
-#> 6 rs6       1 2571948 0.189  GENE01948
+#>   <chr> <int>   <dbl>  <dbl> <chr>    
+#> 1 rs1       1  982457 0.570  GENE01003
+#> 2 rs2       1 1188113 0.218  GENE01004
+#> 3 rs3       1 1846862 0.820  GENE01007
+#> 4 rs4       1 2571948 0.0367 GENE01010
+#> 5 rs5       1 3644441 0.626  GENE01014
+#> 6 rs6       1 5592547 0.433  GENE01022
 ```

@@ -25,8 +25,8 @@ gwas_top(data, highlight = highlight_top(top_n = 10), columns = NULL)
 
   A
   [`highlight_top()`](https://loukesio.github.io/gwasplot/reference/highlight_top.md)
-  spec, or a single number (`top_n`). Defaults to the 10 smallest-p
-  markers.
+  spec, or a single number (`top_n`). Defaults to the 10 strongest loci,
+  one marker each.
 
 - columns:
 
@@ -50,11 +50,11 @@ selected markers.
 data(gwas_example)
 gwas_top(gwas_example, highlight = highlight_top(top_n = 5))
 #> # A tibble: 5 × 6
-#>   SNP    gene      CHR        POS        P neg_log10_p
-#>   <chr>  <chr>     <fct>    <dbl>    <dbl>       <dbl>
-#> 1 rs5486 GENE20370 20     1342370 2.55e-13        12.6
-#> 2 rs5485 GENE20950 20      651950 5.50e-13        12.3
-#> 3 rs5487 GENE20702 20     1501702 5.50e-13        12.3
-#> 4 rs646  GENE02691 2     65881691 7.94e-13        12.1
-#> 5 rs5484 GENE20446 20      535446 1.18e-12        11.9
+#>   SNP    gene      CHR         POS        P neg_log10_p
+#>   <chr>  <chr>     <fct>     <dbl>    <dbl>       <dbl>
+#> 1 rs5541 GENE17449 17    112375191 2.00e-22        21.7
+#> 2 rs2371 GENE06795 6     198922203 6.41e-22        21.2
+#> 3 rs819  GENE03030 3       7600347 4.20e-19        18.4
+#> 4 rs4066 GENE11556 11    139061014 1.09e-17        17.0
+#> 5 rs3307 GENE09340 9      85014077 1.44e-14        13.8
 ```

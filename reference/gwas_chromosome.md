@@ -13,17 +13,19 @@ gwas_chromosome(
   chr,
   xlim = NULL,
   threshold = 5e-08,
-  suggestive = 1e-05,
+  suggestive = NULL,
   highlight = NULL,
   label = TRUE,
-  label_by = c("gene", "SNP"),
-  point_color = "#2f5c8f",
-  highlight_color = "#d1422f",
-  point_size = 1.4,
-  point_alpha = 0.85,
+  label_by = c("gene", "SNP", "both"),
+  point_color = "#8F8A94",
+  highlight_color = "#B4405F",
+  point_size = NULL,
+  point_alpha = 0.8,
   interactive = FALSE,
   title = NULL,
-  subtitle = NULL
+  subtitle = NULL,
+  significant_color = "#B4405F",
+  lead_window = 5e+05
 )
 ```
 
@@ -47,13 +49,14 @@ gwas_chromosome(
 
 - threshold:
 
-  Genome-wide significance p-value drawn as a solid line (default
-  `5e-8`). Use `NULL` to omit.
+  Genome-wide significance p-value drawn as a dashed line (default
+  `5e-8`) and written on the right-hand axis. Markers below this p-value
+  get `significant_color`. Use `NULL` to omit both.
 
 - suggestive:
 
-  Suggestive significance p-value drawn as a dashed line (default
-  `1e-5`). Use `NULL` to omit.
+  Optional suggestive p-value, for example `1e-5`, drawn as a dotted
+  grey line. `NULL` (default) draws none.
 
 - highlight:
 
@@ -69,8 +72,9 @@ gwas_chromosome(
 
 - label_by:
 
-  Column used for labels, `"gene"` (default, falls back to `"SNP"` if
-  absent) or `"SNP"`.
+  Column used for labels, `"gene"` (default, falls back to `"SNP"` for
+  markers without a gene name), `"SNP"`, or `"both"` (gene name above
+  the SNP id).
 
 - point_color:
 
@@ -78,11 +82,13 @@ gwas_chromosome(
 
 - highlight_color:
 
-  Colour for highlighted markers and their labels.
+  Colour for highlighted markers. Labels are always dark, so they stay
+  readable.
 
 - point_size, point_alpha:
 
-  Size and alpha of the non-highlighted points.
+  Size and alpha of the background points. The default size (`NULL`)
+  shrinks as the number of markers grows.
 
 - interactive:
 
@@ -92,6 +98,17 @@ gwas_chromosome(
 - title, subtitle:
 
   Optional plot title and subtitle.
+
+- significant_color:
+
+  Colour for every marker that passes `threshold`. `NULL` leaves them in
+  the background colour and marks no lead markers.
+
+- lead_window:
+
+  Distance in base pairs that separates two loci (default `5e5`). Within
+  it only the strongest marker is a lead marker. This is a distance
+  rule, not linkage-disequilibrium clumping. `NULL` marks no leads.
 
 ## Value
 

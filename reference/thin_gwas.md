@@ -69,9 +69,9 @@ whole data cannot become SVG nodes. For static plots, rasterisation
 ``` r
 big <- simulate_gwas(n_chr = 22, snps_per_chr = 5000, seed = 1)
 nrow(big)
-#> [1] 74250
+#> [1] 74618
 small <- thin_gwas(big, max_points = 5000)
-#> thin_gwas(): kept 5,000 of 74,250 markers (844 hits at P<=0.01 + 4,156 background); dropped 69,250.
+#> thin_gwas(): kept 5,000 of 74,618 markers (1,025 hits at P<=0.01 + 3,975 background); dropped 69,618.
 nrow(small)
 #> [1] 5000
 ```

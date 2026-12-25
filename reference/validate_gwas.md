@@ -5,7 +5,10 @@ returns a tidy, type-coerced
 [tibble](https://tibble.tidyverse.org/reference/tibble.html) with
 canonical column names. Column names are auto-detected from a set of
 common aliases (for example `BP` or `position` map to `POS`; `pvalue`
-maps to `P`) or can be supplied explicitly.
+maps to `P`) or can be supplied explicitly. Files from PLINK, REGENIE,
+SAIGE, BOLT-LMM, GCTA, GEMMA, GAPIT, TASSEL and the GWAS Catalog are
+recognised. If there is no p-value column but one named like `LOG10P`,
+it is read as \\-\log\_{10}(P)\\.
 
 ## Usage
 

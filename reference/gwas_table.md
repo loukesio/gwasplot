@@ -30,8 +30,8 @@ gwas_table(
 
   A
   [`highlight_top()`](https://loukesio.github.io/gwasplot/reference/highlight_top.md)
-  spec, or a single number (`top_n`). Defaults to the 10 smallest-p
-  markers.
+  spec, or a single number (`top_n`). Defaults to the 10 strongest loci,
+  one marker each.
 
 - columns:
 

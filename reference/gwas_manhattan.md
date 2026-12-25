@@ -1,9 +1,10 @@
 # Manhattan plot of GWAS results
 
 Draws a classic linear Manhattan plot: \\-\log\_{10}(P)\\ against genome
-position, with chromosomes laid end-to-end and coloured in alternating
-bands. Genome-wide and suggestive significance lines are drawn by
-default, and top markers can be highlighted and labelled.
+position, with chromosomes laid end-to-end in two alternating greys.
+Every marker above the genome-wide line is drawn in one accent colour,
+and the lead marker of each locus is drawn larger with a white ring. Use
+`highlight` to name the loci that matter.
 
 ## Usage
 
@@ -11,21 +12,26 @@ default, and top markers can be highlighted and labelled.
 gwas_manhattan(
   data,
   threshold = 5e-08,
-  suggestive = 1e-05,
+  suggestive = NULL,
   highlight = NULL,
   label = TRUE,
-  label_by = c("gene", "SNP"),
-  colors = c("#2f5c8f", "#a7bcd6"),
-  highlight_color = "#d1422f",
-  point_size = 1,
-  point_alpha = 0.8,
+  label_by = c("gene", "SNP", "both"),
+  colors = c("#8F8A94", "#C9C5CB"),
+  highlight_color = "#B4405F",
+  point_size = NULL,
+  point_alpha = 1,
   ylim = NULL,
   interactive = FALSE,
   big_data = FALSE,
   raster = NULL,
   max_points = NULL,
   title = NULL,
-  subtitle = NULL
+  subtitle = NULL,
+  significant_color = "#B4405F",
+  lead_window = 5e+05,
+  known = NULL,
+  known_color = "#013D5A",
+  ymax = NULL
 )
 ```
 
@@ -39,13 +45,14 @@ gwas_manhattan(
 
 - threshold:
 
-  Genome-wide significance p-value drawn as a solid line (default
-  `5e-8`). Use `NULL` to omit.
+  Genome-wide significance p-value drawn as a dashed line (default
+  `5e-8`) and written on the right-hand axis. Markers below this p-value
+  get `significant_color`. Use `NULL` to omit both.
 
 - suggestive:
 
-  Suggestive significance p-value drawn as a dashed line (default
-  `1e-5`). Use `NULL` to omit.
+  Optional suggestive p-value, for example `1e-5`, drawn as a dotted
+  grey line. `NULL` (default) draws none.
 
 - highlight:
 
@@ -61,8 +68,9 @@ gwas_manhattan(
 
 - label_by:
 
-  Column used for labels, `"gene"` (default, falls back to `"SNP"` if
-  absent) or `"SNP"`.
+  Column used for labels, `"gene"` (default, falls back to `"SNP"` for
+  markers without a gene name), `"SNP"`, or `"both"` (gene name above
+  the SNP id).
 
 - colors:
 
@@ -70,11 +78,13 @@ gwas_manhattan(
 
 - highlight_color:
 
-  Colour for highlighted markers and their labels.
+  Colour for highlighted markers. Labels are always dark, so they stay
+  readable.
 
 - point_size, point_alpha:
 
-  Size and alpha of the non-highlighted points.
+  Size and alpha of the background points. The default size (`NULL`)
+  shrinks as the number of markers grows.
 
 - ylim:
 
@@ -92,10 +102,10 @@ gwas_manhattan(
   Logical; enable the large-GWAS pipeline (millions of SNPs). The dense
   background is drawn as a rasterised bitmap layer — all points kept,
   via scattermore — instead of one grob per point. When combined with
-  `interactive = TRUE`, only the highlighted markers become an
-  interactive layer (they are the only points worth hovering), so the
-  widget stays light. Leaving `big_data = FALSE` uses the ordinary
-  vector point layer and changes nothing.
+  `interactive = TRUE`, only the significant and highlighted markers
+  become interactive (the points worth hovering), so the widget stays
+  light. Leaving `big_data = FALSE` uses the ordinary vector point layer
+  and changes nothing.
 
 - raster:
 
@@ -113,6 +123,38 @@ gwas_manhattan(
 - title, subtitle:
 
   Optional plot title and subtitle.
+
+- significant_color:
+
+  Colour for every marker that passes `threshold`. `NULL` leaves them in
+  the background colour and marks no lead markers.
+
+- lead_window:
+
+  Distance in base pairs that separates two loci (default `5e5`). Within
+  it only the strongest marker is a lead marker. This is a distance
+  rule, not linkage-disequilibrium clumping. `NULL` marks no leads.
+
+- known:
+
+  Optional list of variants already reported, as a data frame with
+  chromosome and position or a vector of SNP ids; see
+  [`gwas_known()`](https://loukesio.github.io/gwasplot/reference/gwas_known.md).
+  Loci near one of them are drawn in `known_color`, all others in
+  `significant_color`, with a key that counts both. Labels are then
+  boxed: filled for novel loci, outlined for known ones. Use
+  `highlight_top(top_n = 3, by = "status")` to label the strongest of
+  each.
+
+- known_color:
+
+  Colour for known loci.
+
+- ymax:
+
+  Zoom in by cutting the y axis at this \\-\log\_{10}(P)\\. Markers
+  beyond it are drawn as triangles at the top, and their labels give the
+  real value. Useful when one huge locus flattens all the others.
 
 ## Value
 
@@ -134,5 +176,6 @@ htmlwidget when `interactive = TRUE`.
 data(gwas_example)
 gwas_manhattan(gwas_example)
 
-gwas_manhattan(gwas_example, highlight = highlight_top(top_n = 5))
+gwas_manhattan(gwas_example, highlight = highlight_top(top_n = 5),
+               label_by = "both")
 ```

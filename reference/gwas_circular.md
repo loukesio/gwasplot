@@ -15,13 +15,14 @@ gwas_circular(
   threshold = 5e-08,
   highlight = NULL,
   label = TRUE,
-  label_by = c("gene", "SNP"),
+  label_by = c("gene", "SNP", "both"),
   colors = NULL,
-  highlight_color = "#d1422f",
+  highlight_color = NULL,
   ideogram = TRUE,
-  point_size = 0.9,
-  point_alpha = 0.85,
+  point_size = NULL,
+  point_alpha = 1,
   shared_scale = TRUE,
+  ymax = NULL,
   r_inner = 0.38,
   ring_gap = 0.035,
   interactive = FALSE,
@@ -29,7 +30,9 @@ gwas_circular(
   raster = NULL,
   max_points = NULL,
   title = NULL,
-  subtitle = NULL
+  subtitle = NULL,
+  significant_color = "#B4405F",
+  lead_window = 5e+05
 )
 ```
 
@@ -56,7 +59,8 @@ gwas_circular(
 
   A
   [`highlight_top()`](https://loukesio.github.io/gwasplot/reference/highlight_top.md)
-  spec, a single number (`top_n`), or `NULL`. Applied per trait.
+  spec, a single number (`top_n`), or `NULL`. Use `by = "trait"` in the
+  spec to pick `top_n` per ring.
 
 - label:
 
@@ -64,16 +68,19 @@ gwas_circular(
 
 - label_by:
 
-  Column for labels, `"gene"` (default) or `"SNP"`.
+  Text for labels: `"gene"` (default; the SNP id where no gene is
+  named), `"SNP"` or `"both"`.
 
 - colors:
 
-  Optional vector of ring colours (one per trait). Recycled / truncated
-  as needed; defaults to a built-in palette.
+  Optional vector of ring colours (one per trait). With a single trait
+  and two or more colours, they alternate by chromosome. Recycled /
+  truncated as needed; defaults to a built-in palette.
 
 - highlight_color:
 
-  Colour for highlighted markers and labels.
+  Colour for highlighted markers. By default they keep the colour of
+  their ring's significant markers.
 
 - ideogram:
 
@@ -88,6 +95,14 @@ gwas_circular(
   Logical; if `TRUE` (default) all rings share one \\-\log\_{10}(P)\\
   scale so ring heights are comparable. If `FALSE` each ring is scaled
   to its own maximum.
+
+- ymax:
+
+  Optional cap on the \\-\log\_{10}(P)\\ scale of the rings. One very
+  strong locus (for example FTO in a body-mass GWAS, at \\-\log\_{10}(P)
+  \approx 158\\) otherwise squeezes every other signal into the bottom
+  of the ring. Markers above the cap are drawn at the ring edge as
+  triangles, so they are not mistaken for values at the cap.
 
 - r_inner:
 
@@ -124,6 +139,17 @@ gwas_circular(
 - title, subtitle:
 
   Optional title and subtitle.
+
+- significant_color:
+
+  Colour for markers that pass `threshold` in a single-ring plot. With
+  several rings, significant markers take the ring's colour and the
+  background a pale tint of it. `NULL` turns this off.
+
+- lead_window:
+
+  Distance in base pairs that separates two loci; see
+  [`gwas_manhattan()`](https://loukesio.github.io/gwasplot/reference/gwas_manhattan.md).
 
 ## Value
 

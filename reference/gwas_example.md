@@ -35,7 +35,7 @@ row per SNP and columns:
 
 - gene:
 
-  Nearest-gene label (character).
+  Made-up gene name, one per 250 kb (character).
 
 ## Source
 
