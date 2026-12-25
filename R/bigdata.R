@@ -70,7 +70,7 @@ thin_gwas <- function(data,
   chosen_bg <- integer(0)
   if (length(rest) > 0 && budget > 0) {
     chr_i <- as.integer(data$CHR[rest])
-    pos_bin <- as.integer(data$POS[rest] / (1e8 / n_pos_bins))
+    pos_bin <- as.integer(data$POS[rest] / max(data$POS[rest], 1) * n_pos_bins)
     p_bin <- as.integer(nlp[rest] * (n_p_bins / max(nlp[rest], 1)))
     has_trait <- "trait" %in% names(data)
     tr_i <- if (has_trait) as.integer(factor(data$trait[rest])) else 0L

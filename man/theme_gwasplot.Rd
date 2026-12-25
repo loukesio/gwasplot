@@ -7,7 +7,7 @@
 theme_gwasplot(base_size = 12, base_family = getOption("gwasplot.family", ""))
 }
 \arguments{
-\item{base_size}{Base font size, passed to \code{\link[ggplot2:ggtheme]{ggplot2::theme_minimal()}}.}
+\item{base_size}{Base font size, passed to \code{\link[ggplot2:ggtheme]{ggplot2::theme_classic()}}.}
 
 \item{base_family}{Base font family. Defaults to the option
 \code{gwasplot.family}, so \code{options(gwasplot.family = "Roboto Condensed")}
@@ -17,9 +17,9 @@ sets the font of every gwasplot figure, including point labels.}
 A ggplot2 theme object.
 }
 \description{
-A minimal \code{\link[ggplot2:ggtheme]{ggplot2::theme_minimal()}}-based theme with no vertical grid
-lines, tidy axis titles and a subtle significance-line look. Used by
-default in \code{\link[=gwas_manhattan]{gwas_manhattan()}}; add or override it like any ggplot2 theme.
+White background, no grid, light axis lines, and a bold left-aligned title
+over a grey subtitle. Used by default in the linear plots; add or override it
+like any ggplot2 theme.
 }
 \examples{
 library(ggplot2)

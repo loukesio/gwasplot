@@ -11,7 +11,7 @@ A \link[tibble:tibble]{tibble} with one row per SNP and columns:
 \item{CHR}{Chromosome, an ordered factor in natural genomic order.}
 \item{POS}{Base-pair position within the chromosome (numeric).}
 \item{P}{Association p-value (numeric, in (0, 1]).}
-\item{gene}{Nearest-gene label (character).}
+\item{gene}{Made-up gene name, one per 250 kb (character).}
 }
 }
 \source{

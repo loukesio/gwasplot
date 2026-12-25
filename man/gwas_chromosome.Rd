@@ -9,17 +9,19 @@ gwas_chromosome(
   chr,
   xlim = NULL,
   threshold = 5e-08,
-  suggestive = 1e-05,
+  suggestive = NULL,
   highlight = NULL,
   label = TRUE,
-  label_by = c("gene", "SNP"),
-  point_color = "#2f5c8f",
-  highlight_color = "#d1422f",
-  point_size = 1.4,
-  point_alpha = 0.85,
+  label_by = c("gene", "SNP", "both"),
+  point_color = "#8F8A94",
+  highlight_color = "#B4405F",
+  point_size = NULL,
+  point_alpha = 0.8,
   interactive = FALSE,
   title = NULL,
-  subtitle = NULL
+  subtitle = NULL,
+  significant_color = "#B4405F",
+  lead_window = 5e+05
 )
 }
 \arguments{
@@ -32,11 +34,12 @@ without a \code{"chr"} prefix).}
 \item{xlim}{Optional numeric length-2 base-pair window \code{c(start, end)} to
 restrict the region shown.}
 
-\item{threshold}{Genome-wide significance p-value drawn as a solid line
-(default \code{5e-8}). Use \code{NULL} to omit.}
+\item{threshold}{Genome-wide significance p-value drawn as a dashed line
+(default \code{5e-8}) and written on the right-hand axis. Markers below this
+p-value get \code{significant_color}. Use \code{NULL} to omit both.}
 
-\item{suggestive}{Suggestive significance p-value drawn as a dashed line
-(default \code{1e-5}). Use \code{NULL} to omit.}
+\item{suggestive}{Optional suggestive p-value, for example \code{1e-5}, drawn as
+a dotted grey line. \code{NULL} (default) draws none.}
 
 \item{highlight}{A \code{\link[=highlight_top]{highlight_top()}} specification, a single number
 (shorthand for \code{top_n}), or \code{NULL} for no highlighting. Highlighted
@@ -46,18 +49,28 @@ markers are drawn in \code{highlight_color}.}
 \code{highlight} is given). Requires the highlighted set to be non-empty.}
 
 \item{label_by}{Column used for labels, \code{"gene"} (default, falls back to
-\code{"SNP"} if absent) or \code{"SNP"}.}
+\code{"SNP"} for markers without a gene name), \code{"SNP"}, or \code{"both"} (gene name
+above the SNP id).}
 
 \item{point_color}{Colour for the (non-highlighted) points.}
 
-\item{highlight_color}{Colour for highlighted markers and their labels.}
+\item{highlight_color}{Colour for highlighted markers. Labels are always
+dark, so they stay readable.}
 
-\item{point_size, point_alpha}{Size and alpha of the non-highlighted points.}
+\item{point_size, point_alpha}{Size and alpha of the background points. The
+default size (\code{NULL}) shrinks as the number of markers grows.}
 
 \item{interactive}{Logical; if \code{TRUE}, return an interactive \code{girafe}
 widget with hover tooltips (requires \pkg{ggiraph}).}
 
 \item{title, subtitle}{Optional plot title and subtitle.}
+
+\item{significant_color}{Colour for every marker that passes \code{threshold}.
+\code{NULL} leaves them in the background colour and marks no lead markers.}
+
+\item{lead_window}{Distance in base pairs that separates two loci (default
+\code{5e5}). Within it only the strongest marker is a lead marker. This is a
+distance rule, not linkage-disequilibrium clumping. \code{NULL} marks no leads.}
 }
 \value{
 A \link[ggplot2:ggplot]{ggplot2::ggplot} object, or a \code{\link[ggiraph:girafe]{ggiraph::girafe()}} htmlwidget when

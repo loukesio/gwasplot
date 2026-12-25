@@ -7,7 +7,7 @@
 #'
 #' @param data A GWAS data frame (passed through [validate_gwas()]).
 #' @param highlight A [highlight_top()] spec, or a single number (`top_n`).
-#'   Defaults to the 10 smallest-p markers.
+#'   Defaults to the 10 strongest loci, one marker each.
 #' @param columns Optional character vector of columns to keep (and order). By
 #'   default keeps `SNP`, `gene`, `trait`, `CHR`, `POS`, `P`, `neg_log10_p`
 #'   when present.
@@ -95,10 +95,12 @@ gwas_table <- function(data,
     if (isTRUE(color)) {
       tbl <- gt::data_color(
         tbl, columns = "neg_log10_p",
-        palette = c("#fee5d9", "#fcae91", "#fb6a4a", "#de2d26", "#a50f15")
+        palette = c("#FBF1F3", "#E9BFCB", "#B4405F")
       )
     }
   }
+
+  tbl <- gt::sub_missing(tbl, missing_text = "\u2014")
 
   if (!is.null(title) || !is.null(subtitle)) {
     tbl <- gt::tab_header(

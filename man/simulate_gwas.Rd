@@ -16,7 +16,8 @@ simulate_gwas(
 \item{n_chr}{Number of chromosomes.}
 
 \item{snps_per_chr}{Approximate number of SNPs per chromosome. Chromosome
-lengths (and hence SNP counts) taper for higher-numbered chromosomes.}
+lengths (and hence SNP counts) taper for higher-numbered chromosomes, and
+each peak adds up to 46 linked markers.}
 
 \item{n_peaks}{Number of association peaks to inject across the genome.}
 

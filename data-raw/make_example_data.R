@@ -2,7 +2,7 @@
 # Run with: source("data-raw/make_example_data.R")
 # (or `R CMD BATCH`), then rebuild/reinstall the package.
 
-library(gwasplot)  # or: devtools::load_all()
+devtools::load_all(quiet = TRUE)
 
 # Single-trait example: 22 chromosomes, ~ modest size to keep the .rda small.
 gwas_example <- validate_gwas(

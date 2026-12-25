@@ -9,12 +9,13 @@ highlight_top(
   threshold = NULL,
   snps = NULL,
   genes = NULL,
-  by = NULL
+  by = NULL,
+  window = 5e+05
 )
 }
 \arguments{
 \item{top_n}{Integer; highlight the \code{top_n} markers with the smallest
-p-values (per group when \code{by} is set).}
+p-values, one per locus (per group when \code{by} is set).}
 
 \item{threshold}{Numeric p-value; highlight markers with \code{P <= threshold}.}
 
@@ -22,6 +23,11 @@ p-values (per group when \code{by} is set).}
 
 \item{by}{Optional grouping column applied before \code{top_n}
 (e.g. \code{"CHR"} for the top hit on each chromosome, or \code{"trait"}).}
+
+\item{window}{Distance in base pairs that separates two loci. \code{top_n} and
+\code{threshold} keep only the strongest marker within this distance, so
+\code{top_n = 6} means six loci, not six neighbours in one peak. The default is
+\code{5e5}; \code{NULL} counts every marker. \code{snps} and \code{genes} are never reduced.}
 }
 \value{
 An object of class \code{"gwas_highlight"} (a list of the criteria).
@@ -34,5 +40,6 @@ union: a marker is highlighted if it satisfies \emph{any} of the supplied rules.
 \examples{
 highlight_top(top_n = 10)
 highlight_top(threshold = 5e-8, genes = c("GENE01000"))
+highlight_top(top_n = 10, window = NULL)  # markers, not loci
 highlight_top(top_n = 1, by = "CHR")  # lead SNP per chromosome
 }

@@ -73,3 +73,37 @@ test_that("missing CHR/POS/P rows are dropped with a message", {
   expect_message(out <- validate_gwas(df), "dropped")
   expect_equal(nrow(out), 1)
 })
+
+test_that("result files of common GWAS tools are recognised", {
+  expect_roles <- function(cols, snp, chr, pos, p) {
+    d <- as.data.frame(as.list(stats::setNames(seq_along(cols) / 100, cols)),
+                       check.names = FALSE)
+    v <- validate_gwas(d)
+    at <- function(name) match(name, cols) / 100
+    expect_equal(as.numeric(v$SNP), at(snp))
+    expect_equal(as.numeric(as.character(v$CHR)), at(chr))
+    expect_equal(v$POS, at(pos))
+    expect_equal(v$P, at(p))
+  }
+  expect_roles(c("CHR", "SNP", "BP", "A1", "P"), "SNP", "CHR", "BP", "P")
+  expect_roles(c("#CHROM", "POS", "ID", "REF", "P"), "ID", "#CHROM", "POS", "P")
+  expect_roles(c("CHR", "POS", "MarkerID", "p.value"),
+               "MarkerID", "CHR", "POS", "p.value")
+  expect_roles(c("SNP", "CHR", "GENPOS", "BP", "P_BOLT_LMM_INF", "P_BOLT_LMM"),
+               "SNP", "CHR", "BP", "P_BOLT_LMM")
+  expect_roles(c("chr", "rs", "ps", "p_wald"), "rs", "chr", "ps", "p_wald")
+  expect_roles(c("chromosome", "base_pair_location", "p_value", "variant_id"),
+               "variant_id", "chromosome", "base_pair_location", "p_value")
+})
+
+test_that("LOG10P is converted, and a real P column wins over it", {
+  d <- data.frame(CHROM = 1, GENPOS = c(5, 9), ID = c("a", "b"), LOG10P = c(8, 2))
+  expect_message(v <- validate_gwas(d), "LOG10P")
+  expect_equal(v$P, c(1e-8, 1e-2))
+  expect_equal(v$POS, c(5, 9))
+  d$P <- c(0.1, 0.2)
+  expect_equal(validate_gwas(d)$P, c(0.1, 0.2))
+  d$P <- NULL
+  d$LOG10P <- -d$LOG10P
+  expect_error(validate_gwas(d), "negative")
+})

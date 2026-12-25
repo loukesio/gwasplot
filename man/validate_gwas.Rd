@@ -37,7 +37,9 @@ Checks that a data frame contains the columns required by \pkg{gwasplot}
 and returns a tidy, type-coerced \link[tibble:tibble]{tibble} with canonical
 column names. Column names are auto-detected from a set of common aliases
 (for example \code{BP} or \code{position} map to \code{POS}; \code{pvalue} maps to \code{P}) or can
-be supplied explicitly.
+be supplied explicitly. Files from PLINK, REGENIE, SAIGE, BOLT-LMM, GCTA, GEMMA,
+GAPIT, TASSEL and the GWAS Catalog are recognised. If there is no p-value column
+but one named like \code{LOG10P}, it is read as \eqn{-\log_{10}(P)}.
 }
 \details{
 The canonical contract is four required columns --- \code{SNP} (marker id),

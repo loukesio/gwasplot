@@ -17,7 +17,7 @@ gwas_table(
 \item{data}{A GWAS data frame (passed through \code{\link[=validate_gwas]{validate_gwas()}}).}
 
 \item{highlight}{A \code{\link[=highlight_top]{highlight_top()}} spec, or a single number (\code{top_n}).
-Defaults to the 10 smallest-p markers.}
+Defaults to the 10 strongest loci, one marker each.}
 
 \item{columns}{Optional character vector of columns to keep (and order). By
 default keeps \code{SNP}, \code{gene}, \code{trait}, \code{CHR}, \code{POS}, \code{P}, \code{neg_log10_p}

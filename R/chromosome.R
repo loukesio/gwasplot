@@ -26,17 +26,19 @@ gwas_chromosome <- function(data,
                             chr,
                             xlim = NULL,
                             threshold = 5e-8,
-                            suggestive = 1e-5,
+                            suggestive = NULL,
                             highlight = NULL,
                             label = TRUE,
-                            label_by = c("gene", "SNP"),
-                            point_color = "#2f5c8f",
-                            highlight_color = "#d1422f",
-                            point_size = 1.4,
-                            point_alpha = 0.85,
+                            label_by = c("gene", "SNP", "both"),
+                            point_color = "#8F8A94",
+                            highlight_color = "#B4405F",
+                            point_size = NULL,
+                            point_alpha = 0.8,
                             interactive = FALSE,
                             title = NULL,
-                            subtitle = NULL) {
+                            subtitle = NULL,
+                            significant_color = "#B4405F",
+                            lead_window = 5e5) {
   data <- validate_gwas(data)
   label_by <- match.arg(label_by)
 
@@ -62,7 +64,8 @@ gwas_chromosome <- function(data,
 
   sub$neg_log10_p <- -log10(sub$P)
   sub$pos_mb <- sub$POS / 1e6
-  sub$.tooltip <- .tooltip_text(sub)
+  if (isTRUE(interactive)) sub$.tooltip <- .tooltip_text(sub)
+  point_size <- .auto_size(nrow(sub), point_size)
 
   spec <- .as_highlight(highlight)
   hits <- .apply_highlight(sub, spec)
@@ -75,39 +78,18 @@ gwas_chromosome <- function(data,
       ggplot2::aes(tooltip = .data$.tooltip, data_id = .data$SNP),
       colour = point_color, size = point_size, alpha = point_alpha
     ) +
-    ggplot2::scale_y_continuous(
-      expand = ggplot2::expansion(mult = c(0.01, 0.08))
-    )
+    ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = 0.01)) +
+    .y_scale(threshold) +
+    .threshold_lines(threshold, suggestive,
+                     significant_color %||% .gwasplot_pal$accent) +
+    .signal_layers(sub, hits, "pos_mb", threshold, lead_window,
+                   significant_color, highlight_color, point_size,
+                   isTRUE(interactive))
 
-  if (!is.null(suggestive)) {
-    p <- p + ggplot2::geom_hline(yintercept = -log10(suggestive),
-                                 linetype = "dashed", colour = "#f4ab5c",
-                                 linewidth = 0.5)
-  }
-  if (!is.null(threshold)) {
-    p <- p + ggplot2::geom_hline(yintercept = -log10(threshold),
-                                 linetype = "solid", colour = "#b03024",
-                                 linewidth = 0.5)
-  }
-
-  if (nrow(hits) > 0) {
-    hits$pos_mb <- hits$POS / 1e6
-    p <- p + .point_geom(
-      interactive,
-      ggplot2::aes(x = .data$pos_mb, y = .data$neg_log10_p,
-                   tooltip = .data$.tooltip, data_id = .data$SNP),
-      data = hits,
-      colour = highlight_color, size = point_size * 1.7, alpha = 0.9
-    )
-    if (isTRUE(label)) {
-      lab_col <- if (label_by == "gene" && "gene" %in% names(hits)) {
-        "gene"
-      } else {
-        "SNP"
-      }
-      hits$.label <- hits[[lab_col]]
-      p <- p + .repel_labels(hits, highlight_color, "pos_mb", "neg_log10_p")
-    }
+  if (nrow(hits) > 0 && isTRUE(label)) {
+    hits$.label <- .label_text(hits, label_by)
+    p <- p + .repel_labels(hits, "pos_mb", "neg_log10_p",
+                           nudge_y = 0.05 * max(sub$neg_log10_p))
   }
 
   p <- p +
@@ -117,6 +99,7 @@ gwas_chromosome <- function(data,
       title = title %||% paste("Chromosome", hit_lev),
       subtitle = subtitle
     ) +
+    ggplot2::coord_cartesian(clip = "off") +
     theme_gwasplot()
 
   .as_girafe(p, interactive, width_svg = 8, height_svg = 5)

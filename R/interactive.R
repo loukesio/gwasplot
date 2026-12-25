@@ -6,7 +6,10 @@
 # Build the per-point hover text shown in tooltips.
 .tooltip_text <- function(df) {
   txt <- paste0("SNP: ", df$SNP)
-  if ("gene" %in% names(df)) txt <- paste0(txt, "<br/>Gene: ", df$gene)
+  if ("gene" %in% names(df)) {
+    named <- !is.na(df$gene) & nzchar(df$gene)
+    txt[named] <- paste0("<b>", df$gene[named], "</b><br/>", txt[named])
+  }
   if ("trait" %in% names(df)) txt <- paste0(txt, "<br/>Trait: ", df$trait)
   paste0(
     txt,
@@ -63,13 +66,21 @@
   ggiraph::girafe(
     ggobj = p, width_svg = width_svg, height_svg = height_svg,
     options = list(
-      ggiraph::opts_hover(css = "stroke:#d1422f;stroke-width:1.5px;"),
+      ggiraph::opts_hover(css = "stroke:#25232A;stroke-width:1.5px;"),
       ggiraph::opts_tooltip(
-        css = paste0("background:#2b2b2b;color:#fff;padding:6px 8px;",
-                     "border-radius:4px;font-size:11px;font-family:sans-serif;"),
+        css = paste0("background:#fff;color:#25232A;padding:7px 10px;",
+                     "border:1px solid #DAD7D5;",
+                     "box-shadow:0 2px 6px rgba(0,0,0,.12);",
+                     "border-radius:4px;font-size:14px;line-height:1.35;font-family:sans-serif;"),
         opacity = 0.95
       ),
       ggiraph::opts_zoom(min = 1, max = 6)
     )
   )
+}
+
+# Add the hover text column to a data frame.
+.with_tooltip <- function(df) {
+  df$.tooltip <- .tooltip_text(df)
+  df
 }
