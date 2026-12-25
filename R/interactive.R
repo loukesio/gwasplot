@@ -78,3 +78,9 @@
     )
   )
 }
+
+# Add the hover text column to a data frame.
+.with_tooltip <- function(df) {
+  df$.tooltip <- .tooltip_text(df)
+  df
+}

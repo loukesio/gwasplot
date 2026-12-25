@@ -22,7 +22,7 @@
 #' }
 gwas_zoom <- function(data, highlight = 3, flank = 4e5, threshold = 5e-8,
                       label_by = c("gene", "SNP"), title = NULL, subtitle = NULL,
-                      interactive = FALSE) {
+                      interactive = FALSE, ymax = NULL) {
   if (!requireNamespace("patchwork", quietly = TRUE)) {
     stop("gwas_zoom() needs the 'patchwork' package.", call. = FALSE)
   }
@@ -31,7 +31,7 @@ gwas_zoom <- function(data, highlight = 3, flank = 4e5, threshold = 5e-8,
     stop("`flank` must be one positive number of base pairs.", call. = FALSE)
   }
   data <- validate_gwas(data)
-  prep <- .prepare_manhattan(data)
+  prep <- .cap_y(.prepare_manhattan(data), ymax)
   hits <- .apply_highlight(prep, .as_highlight(highlight))
   if (nrow(hits) == 0) stop("`highlight` matches no markers.", call. = FALSE)
   hits <- hits[order(hits$cum_pos), , drop = FALSE]
@@ -75,7 +75,7 @@ gwas_zoom <- function(data, highlight = 3, flank = 4e5, threshold = 5e-8,
   peak$from <- peak$from - narrow
   peak$to <- peak$to + narrow
 
-  top <- .shaded_manhattan(data, peak$from, peak$to, threshold)
+  top <- .shaded_manhattan(data, peak$from, peak$to, threshold, ymax)
   wedge <- .wedge_panel(peak, full, 0.005, slot)
   zoom <- .zoom_panel(snps, leads, slot, ticks, full, threshold, interactive)
   out <- patchwork::wrap_plots(list(top, wedge, zoom), ncol = 1,
@@ -109,7 +109,8 @@ gwas_zoom <- function(data, highlight = 3, flank = 4e5, threshold = 5e-8,
       interactive,
       ggplot2::aes(.data$x, .data$neg_log10_p, tooltip = .data$.tooltip,
                    data_id = .data$SNP),
-      data = snps, colour = .gwasplot_pal$band[1], size = size, alpha = 0.8) +
+      data = snps, colour = .gwasplot_pal$band[1], size = size, alpha = 0.8,
+      shape = .dot_shape(snps)) +
     .signal_layers(snps, leads, x, threshold, NULL, accent, accent, size,
                    interactive) +
     ggplot2::geom_text(

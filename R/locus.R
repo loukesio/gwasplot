@@ -223,8 +223,8 @@ gwas_locus <- function(data, chr, xlim = NULL, genes = NULL, ld = NULL,
 }
 
 # Manhattan plot with the stretches `from` to `to` shaded behind the dots.
-.shaded_manhattan <- function(genome, from, to, threshold) {
-  man <- gwas_manhattan(genome, threshold = threshold) +
+.shaded_manhattan <- function(genome, from, to, threshold, ymax = NULL) {
+  man <- gwas_manhattan(genome, threshold = threshold, ymax = ymax) +
     ggplot2::labs(x = NULL) +
     ggplot2::theme(plot.margin = ggplot2::margin(4, 14, 0, 12))
   mark <- ggplot2::ggplot() +

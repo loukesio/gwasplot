@@ -51,11 +51,32 @@
 # Default point size: smaller dots as the plot gets denser.
 .auto_size <- function(n, size = NULL) {
   if (!is.null(size)) return(size)
-  if (n <= 5000) 1.3 else if (n <= 5e4) 0.8 else 0.5
+  if (n <= 5000) 1.4 else if (n <= 5e4) 1 else if (n <= 2e5) 0.8 else 0.5
 }
 
 # Lead markers stay visible however small the background dots are.
-.lead_size <- function(size) max(size * 1.9, 1.9)
+.lead_size <- function(size) max(size * 1.9, 2.4)
+
+# Cut the y axis at `ymax`. Markers beyond it keep their place on the genome but
+# sit at the edge, flagged in `.over` so that they are drawn as triangles.
+.cap_y <- function(data, ymax) {
+  if (is.null(ymax)) {
+    data$.over <- rep(FALSE, nrow(data))
+    return(data)
+  }
+  if (!is.numeric(ymax) || length(ymax) != 1 || is.na(ymax) || ymax <= 0) {
+    stop("`ymax` must be one positive number.", call. = FALSE)
+  }
+  data$.over <- data$neg_log10_p > ymax
+  data$neg_log10_p <- pmin(data$neg_log10_p, ymax)
+  data
+}
+
+# Point shapes: a triangle for markers beyond the cut, else a dot.
+.dot_shape <- function(data, ring = FALSE) {
+  over <- data$.over %||% rep(FALSE, nrow(data))
+  if (ring) ifelse(over, 24, 21) else ifelse(over, 17, 19)
+}
 
 # Text for each highlighted marker. A missing gene name falls back to the SNP
 # id, so a highlighted marker never goes unlabelled.
@@ -69,7 +90,14 @@
   switch(label_by,
          SNP  = hits$SNP,
          gene = ifelse(none, hits$SNP, gene),
-         both = ifelse(none, hits$SNP, paste0(gene, "\n", hits$SNP)))
+         both = ifelse(none, hits$SNP, paste0(gene, "\n", hits$SNP))) |>
+    .add_true_height(hits)
+}
+
+# A marker beyond the cut gets its real -log10(P) in the label.
+.add_true_height <- function(text, hits) {
+  over <- hits$.over %||% rep(FALSE, nrow(hits))
+  ifelse(over, sprintf("%s (%.0f)", text, -log10(hits$P)), text)
 }
 
 # Significant markers, lead markers and highlighted markers for the linear
@@ -78,25 +106,25 @@
                            significant_color, highlight_color,
                            size, interactive) {
   layers <- list()
-  add <- function(d, ...) {
+  add <- function(d, ..., ring = TRUE) {
     if (nrow(d) == 0) return(invisible())
     if (interactive) d$.tooltip <- .tooltip_text(d)
     layers[[length(layers) + 1]] <<- .point_geom(
       interactive,
       ggplot2::aes(x = .data[[xcol]], y = .data$neg_log10_p,
                    tooltip = .data$.tooltip, data_id = .data$SNP),
-      data = d, ...
+      data = d, shape = .dot_shape(d, ring), ...
     )
   }
   big <- .lead_size(size)
   if (!is.null(threshold) && !is.null(significant_color)) {
     add(data[data$P < threshold, , drop = FALSE],
-        colour = significant_color, size = size * 1.25)
+        colour = significant_color, size = size * 1.25, ring = FALSE)
     add(.lead_markers(data, threshold, lead_window),
-        shape = 21, fill = significant_color, colour = "white",
+        fill = significant_color, colour = "white",
         size = big, stroke = 0.35)
   }
-  add(hits, shape = 21, fill = highlight_color, colour = "white",
+  add(hits, fill = highlight_color, colour = "white",
       size = big * 1.25, stroke = 0.4)
   layers
 }

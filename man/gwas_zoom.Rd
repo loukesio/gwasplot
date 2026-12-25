@@ -12,7 +12,8 @@ gwas_zoom(
   label_by = c("gene", "SNP"),
   title = NULL,
   subtitle = NULL,
-  interactive = FALSE
+  interactive = FALSE,
+  ymax = NULL
 )
 }
 \arguments{
@@ -36,6 +37,10 @@ above the SNP id).}
 
 \item{interactive}{Logical; if \code{TRUE}, hover the SNPs in the zoomed panels for
 details (requires \pkg{ggiraph}).}
+
+\item{ymax}{Zoom in by cutting the y axis at this \eqn{-\log_{10}(P)}. Markers
+beyond it are drawn as triangles at the top, and their labels give the real
+value. Useful when one huge locus flattens all the others.}
 }
 \value{
 A patchwork of ggplots (requires \pkg{patchwork}), or a

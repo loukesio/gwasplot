@@ -61,3 +61,31 @@ test_that(".select_top with by = 'CHR' picks one lead per chromosome", {
   sel <- gwasplot:::.select_top(v, top_n = 1, by = "CHR")
   expect_equal(nrow(sel), nlevels(droplevels(v$CHR)))
 })
+
+test_that("ymax cuts the axis, keeps every marker and labels the real value", {
+  n_points <- function(p) nrow(ggplot2::layer_data(p, 1))
+  full <- gwas_manhattan(gwas_bmi)
+  hl <- highlight_top(genes = c("FTO", "TMEM18"))
+  cut <- gwas_manhattan(gwas_bmi, ymax = 60, highlight = hl)
+  over <- sum(-log10(gwas_bmi$P) > 60)
+  expect_equal(n_points(cut) + over, n_points(full))
+  expect_equal(nrow(ggplot2::layer_data(cut, 2)), over)
+  expect_lte(max(ggplot2::layer_data(cut, 2)$y), 60)
+  text <- Filter(function(l) inherits(l$geom, "GeomTextRepel"), cut$layers)
+  skip_if(length(text) == 0)
+  expect_setequal(text[[1]]$data$.label, c("FTO (158)", "TMEM18"))
+})
+
+test_that("ymax works with known loci, no threshold, raster and widgets", {
+  draw <- function(...) {
+    expect_no_error(ggplot2::ggplotGrob(gwas_manhattan(gwas_bmi, ymax = 40, ...)))
+  }
+  draw(known = bmi_known, highlight = highlight_top(genes = "FTO"))
+  draw(threshold = NULL)
+  draw(significant_color = NULL)
+  expect_error(gwas_manhattan(gwas_example, ymax = -1), "positive")
+  if (requireNamespace("scattermore", quietly = TRUE)) draw(big_data = TRUE)
+  skip_if_not_installed("ggiraph")
+  expect_s3_class(gwas_manhattan(gwas_example, ymax = 9, interactive = TRUE),
+                  "girafe")
+})

@@ -28,6 +28,9 @@
 #'   default size (`NULL`) shrinks as the number of markers grows.
 #' @param ylim Optional numeric length-2 y-axis limit on the
 #'   \eqn{-\log_{10}(P)} scale.
+#' @param ymax Zoom in by cutting the y axis at this \eqn{-\log_{10}(P)}. Markers
+#'   beyond it are drawn as triangles at the top, and their labels give the real
+#'   value. Useful when one huge locus flattens all the others.
 #' @param interactive Logical; if `TRUE`, points carry hover tooltips (SNP,
 #'   gene, chromosome, position, p-value) and the plot is returned as an
 #'   interactive `girafe` widget. Requires the \pkg{ggiraph} package.
@@ -88,7 +91,8 @@ gwas_manhattan <- function(data,
                            significant_color = "#B4405F",
                            lead_window = 5e5,
                            known = NULL,
-                           known_color = "#013D5A") {
+                           known_color = "#013D5A",
+                           ymax = NULL) {
   data <- validate_gwas(data)
   label_by <- match.arg(label_by)
 
@@ -98,6 +102,7 @@ gwas_manhattan <- function(data,
   }
 
   prepped <- .prepare_manhattan(data, fast = plan$fast)
+  prepped <- .cap_y(prepped, ymax)
   if (plan$base_interactive) prepped$.tooltip <- .tooltip_text(prepped)
   point_size <- .auto_size(nrow(prepped), point_size)
   centers <- attr(prepped, "chr_centers")
@@ -122,8 +127,18 @@ gwas_manhattan <- function(data,
       plan$base_interactive,
       ggplot2::aes(colour = .data$chr_band,
                    tooltip = .data$.tooltip, data_id = .data$SNP),
+      data = prepped[!prepped$.over, ],
       size = point_size, alpha = point_alpha, raster = plan$base_raster
     ) +
+    (if (any(prepped$.over)) {
+      .point_geom(
+        plan$highlight_interactive,
+        ggplot2::aes(colour = .data$chr_band,
+                     tooltip = .data$.tooltip, data_id = .data$SNP),
+        data = .with_tooltip(prepped[prepped$.over, ]),
+        size = point_size, shape = 17
+      )
+    }) +
     ggplot2::scale_colour_manual(values = c(`TRUE` = colors[1],
                                             `FALSE` = colors[2]),
                                  guide = "none") +

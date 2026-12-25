@@ -23,6 +23,8 @@
   known and novel loci get their own colours, boxed labels and a key with counts.
   `gwas_known()` returns the same result as a table.
 * New dataset `fto_locus` with real association, LD and genes around FTO.
+* `gwas_manhattan()` and `gwas_zoom()` gain `ymax`, which zooms in by cutting the y
+  axis. Taller peaks become triangles labelled with their real value.
 * New dataset `bmi_known`: loci reported for body mass index in 2010.
 
 ## New look

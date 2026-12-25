@@ -11,7 +11,7 @@ circular plots where the signal is easy to see: the genome in grey, everything a
 significance line in colour, and one label per locus. Every static plot is a
 ggplot, so you can keep adding layers, labels and themes.
 
-![Manhattan plot of body mass index: grey dots along chromosomes 1 to 22, with SNPs above a dashed line at 5e-8 in magenta. The tallest tower, FTO on chromosome 16, reaches about 158; MC4R, TMEM18, GNPDA2 and TFAP2B are also named.](man/figures/manhattan.png)
+![Manhattan plot of body mass index: grey dots along chromosomes 1 to 22, with SNPs above a dashed line at 5e-8 in magenta. The axis is cut at 65, and FTO on chromosome 16 is a triangle marked 158; MC4R, TMEM18, GNPDA2 and TFAP2B are also named.](man/figures/manhattan.png)
 
 ## Install
 
@@ -167,8 +167,9 @@ five <- highlight_top(genes = c("FTO", "MC4R", "TMEM18", "GNPDA2", "TFAP2B"))
 gwas_manhattan(
   gwas_bmi,
   highlight = five,
-  title     = "FTO towers over dozens of loci for body mass index",
-  subtitle  = "Each dot is one SNP. Coloured dots pass the dashed line;\nringed dots lead their locus."
+  ymax      = 65,       # zoom in: cut the axis here
+  title     = "Dozens of loci are linked to body mass index",
+  subtitle  = "Each dot is one SNP. Coloured dots pass the dashed line.\nThe axis is cut at 65; the triangle is FTO, at 158."
 )
 ```
 
@@ -178,6 +179,9 @@ gwas_manhattan(
 | every locus above the line | `highlight_top(threshold = 5e-8)` |
 | the best locus on each chromosome | `highlight_top(top_n = 1, by = "CHR")` |
 | SNPs or genes you choose | `highlight_top(snps = "rs1421085", genes = "MC4R")` |
+
+**Zoom in with `ymax`.** One huge locus flattens all the others. `ymax` cuts the axis, and
+anything taller becomes a triangle labelled with its real value.
 
 Add `label_by = "both"` to write the SNP name under the gene.
 
@@ -202,7 +206,7 @@ Loci within 500 kb of one of them are **known**; the rest are **novel**.
 
 ```r
 gwas_manhattan(
-  gwas_bmi, known = bmi_known,
+  gwas_bmi, known = bmi_known, ymax = 65,
   highlight = highlight_top(genes = c("FTO", "MC4R", "TMEM18"),
                             snps  = c("rs7550711", "rs12286929", "rs12429545"))
 )
@@ -230,13 +234,13 @@ nearest known variant and its distance.
 
 ```r
 gwas_chromosome(
-  gwas_bmi, chr = 16, xlim = c(53.2e6, 54.4e6),
+  gwas_bmi, chr = 16, xlim = c(53.65e6, 53.95e6),
   highlight = highlight_top(genes = "FTO"), label_by = "both",
   title = "The FTO signal is one narrow block"
 )
 ```
 
-![Regional plot of chromosome 16 from 53.2 to 54.4 Mb. Magenta SNPs form one narrow tower near 53.8 Mb, topped by rs1421085 at FTO.](man/figures/chromosome.png)
+![Regional plot of chromosome 16 from 53.65 to 53.95 Mb. Magenta SNPs form one narrow tower near 53.8 Mb, topped by rs1421085 at FTO.](man/figures/chromosome.png)
 
 ## Tell the whole story of a locus
 
@@ -323,19 +327,19 @@ to the LD triangle lights up too.
 | SNP | **CHR** | **POS** | **P** | gene |
 |---|--:|--:|--:|---|
 | rs13021737 | 2 | 632348 | 5.44e-54 | TMEM18 |
-| rs1421085 | 16 | 53767042 | 2.17e-158 | FTO |
+| rs6567160 | 18 | 60161902 | 6.68e-59 | MC4R |
 
 Each peak opens onto its own panel below. The panels follow genome order and share
 one y axis, so you can compare them directly.
 
 ```r
 gwas_zoom(
-  gwas_bmi, highlight_top(genes = c("TMEM18", "FTO", "MC4R")),
+  gwas_bmi, highlight_top(genes = c("TMEM18", "GNPDA2", "MC4R")), ymax = 65,
   title = "Three strong loci for body mass index, up close"
 )
 ```
 
-![A Manhattan plot of body mass index with shaded wedges opening from the TMEM18, FTO and MC4R peaks onto three zoomed panels below. FTO is about three times as tall as the other two.](man/figures/zoom.png)
+![A Manhattan plot of body mass index with shaded wedges opening from the TMEM18, GNPDA2 and MC4R peaks onto three zoomed panels below.](man/figures/zoom.png)
 
 `gwas_zoom(gwas_bmi)` picks the three strongest loci for you.
 
@@ -396,7 +400,7 @@ the significant SNPs as sharp shapes on top. **No SNP is dropped.**
 
 ```r
 # install.packages("scattermore")
-gwas_manhattan(my_gwas, big_data = TRUE)
+gwas_manhattan(my_gwas, big_data = TRUE)   # the figure adds ymax = 65
 ```
 
 ![Manhattan plot of all 2.5 million SNPs of the body mass index study. The grey background is one image; the magenta significant SNPs are sharp dots.](man/figures/big-data.png)

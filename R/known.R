@@ -118,13 +118,14 @@ gwas_known <- function(data, known, window = 5e5, threshold = 5e-8) {
   base <- ggplot2::aes(x = .data$cum_pos, y = .data$neg_log10_p,
                        tooltip = .data$.tooltip, data_id = .data$SNP)
   ringed <- function(d, k) {
-    .point_geom(interactive, base, data = d, shape = 21, colour = "white",
+    .point_geom(interactive, base, data = d, shape = .dot_shape(d, TRUE), colour = "white",
                 fill = unname(colors[d$status]), stroke = 0.4,
                 size = .lead_size(size) * k)
   }
   list(
     if (nrow(sig)) {
       .point_geom(interactive, base, data = sig, size = size * 1.25,
+                  shape = .dot_shape(sig),
                   colour = unname(colors[sig$status]))
     },
     if (nrow(leads)) ringed(leads, 1),

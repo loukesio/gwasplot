@@ -25,7 +25,8 @@ gwas_manhattan(
   significant_color = "#B4405F",
   lead_window = 5e+05,
   known = NULL,
-  known_color = "#013D5A"
+  known_color = "#013D5A",
+  ymax = NULL
 )
 }
 \arguments{
@@ -97,6 +98,10 @@ filled for novel loci, outlined for known ones. Use
 \code{highlight_top(top_n = 3, by = "status")} to label the strongest of each.}
 
 \item{known_color}{Colour for known loci.}
+
+\item{ymax}{Zoom in by cutting the y axis at this \eqn{-\log_{10}(P)}. Markers
+beyond it are drawn as triangles at the top, and their labels give the real
+value. Useful when one huge locus flattens all the others.}
 }
 \value{
 A \link[ggplot2:ggplot]{ggplot2::ggplot} object, or a \code{\link[ggiraph:girafe]{ggiraph::girafe()}} htmlwidget when
