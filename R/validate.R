@@ -1,13 +1,16 @@
 # Column-name aliases recognised by validate_gwas(). Matching is
-# case-insensitive and ignores non-alphanumeric characters.
+# case-insensitive and ignores non-alphanumeric characters. Earlier names win, so
+# BOLT-LMM's BP is used before its GENPOS (a genetic position there, but the
+# base-pair position in REGENIE).
 .gwas_aliases <- list(
   SNP   = c("snp", "marker", "markername", "rsid", "rs", "id", "variant",
-            "variantid"),
+            "variantid", "markerid"),
   CHR   = c("chr", "chrom", "chromosome", "chrid", "hashchrom"),
   POS   = c("pos", "bp", "position", "basepair", "bpposition", "ps",
-            "location"),
+            "location", "basepairlocation", "genpos"),
   P     = c("p", "pval", "pvalue", "pvalue", "praw", "pbolt", "pwald",
-            "frequentistaddpvalue"),
+            "frequentistaddpvalue", "pboltlmm", "pboltlmminf"),
+  LOG10P = c("log10p", "neglog10p", "minuslog10p", "mlog10p", "nlog10p"),
   gene  = c("gene", "genename", "geneid", "nearestgene", "symbol"),
   trait = c("trait", "phenotype", "pheno", "group", "study")
 )
@@ -27,7 +30,8 @@
     return(explicit)
   }
   normed <- .norm_name(cols)
-  hit <- which(normed %in% .gwas_aliases[[role]])
+  hit <- match(.gwas_aliases[[role]], normed)
+  hit <- hit[!is.na(hit)]
   if (length(hit) == 0) return(NULL)
   cols[hit[1]]
 }
@@ -71,7 +75,9 @@ order_chromosomes <- function(x) {
 #' and returns a tidy, type-coerced [tibble][tibble::tibble] with canonical
 #' column names. Column names are auto-detected from a set of common aliases
 #' (for example `BP` or `position` map to `POS`; `pvalue` maps to `P`) or can
-#' be supplied explicitly.
+#' be supplied explicitly. Files from PLINK, REGENIE, SAIGE, BOLT-LMM, GCTA, GEMMA,
+#' GAPIT, TASSEL and the GWAS Catalog are recognised. If there is no p-value column
+#' but one named like `LOG10P`, it is read as \eqn{-\log_{10}(P)}.
 #'
 #' The canonical contract is four required columns --- `SNP` (marker id),
 #' `CHR` (chromosome), `POS` (base-pair position) and `P` (p-value) --- plus
@@ -117,6 +123,19 @@ validate_gwas <- function(data,
   col_pos <- .match_column(cols, "POS", pos)
   col_p   <- .match_column(cols, "P",   p)
   col_snp <- .match_column(cols, "SNP", snp)
+  # Some tools, such as REGENIE, only write -log10(P).
+  col_log <- if (is.null(col_p)) .match_column(cols, "LOG10P")
+  if (!is.null(col_log)) {
+    logp <- suppressWarnings(as.numeric(data[[col_log]]))
+    if (any(logp < 0, na.rm = TRUE)) {
+      stop("Column '", col_log, "' has negative values, so it is not -log10(P). ",
+           "Add a column of p-values and name it with `p`.", call. = FALSE)
+    }
+    message("validate_gwas(): p-values computed from '", col_log,
+            "', read as -log10(P).")
+    data[[col_log]] <- 10^-logp
+    col_p <- col_log
+  }
 
   missing_roles <- c(
     CHR = is.null(col_chr),

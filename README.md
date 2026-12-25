@@ -20,6 +20,52 @@ ggplot, so you can keep adding layers, labels and themes.
 pak::pak("loukesio/gwasplot")
 ```
 
+## What you need
+
+**One table, one row per SNP, three columns:** chromosome, position and p-value. A SNP
+name is useful, and `gene` is optional: fill it in for the SNPs you want to name.
+
+This is `gwas_bmi`, the real data behind most plots on this page:
+
+| SNP | CHR | POS | P | gene |
+|---|--:|--:|--:|---|
+| rs3753348 | 1 | 1208277 | 0.94 | |
+| rs12044597 | 1 | 1777362 | 1.01e-06 | |
+| rs13021737 | 2 | 632348 | 5.44e-54 | TMEM18 |
+| rs1421085 | 16 | 53767042 | 2.17e-158 | FTO |
+| … | | | | |
+
+**From your file to a plot takes three lines:**
+
+```r
+library(gwasplot)
+
+my_gwas <- data.table::fread("my_results.txt")   # or read.csv(), readr::read_tsv(), ...
+gwas_manhattan(my_gwas)
+```
+
+You rarely need to rename columns. Result files from PLINK, REGENIE, SAIGE, BOLT-LMM,
+GCTA, GEMMA, GAPIT, TASSEL and the GWAS Catalog are recognised. For anything else, say
+which column is which:
+
+```r
+my_gwas <- validate_gwas(my_gwas, chr = "chromosome_id", p = "my_pvalue")
+```
+
+**The same table is enough for most plots.** Some need one thing more:
+
+| Plot | Function | Besides your GWAS table |
+|---|---|---|
+| Manhattan, Q-Q, one chromosome | `gwas_manhattan()`, `gwas_qq()`, `gwas_chromosome()` | nothing |
+| Several loci, zoomed | `gwas_zoom()` | nothing |
+| Circular, one ring per trait | `gwas_circular()` | a `trait` column for more than one ring |
+| Known and novel loci | `gwas_manhattan(known = )` | reported SNPs: names, or `CHR` and `POS` |
+| One locus in full | `gwas_locus()` | any of: genes, an LD matrix, chromosome bands |
+
+To see what each extra table looks like, print the examples that come with the package:
+`bmi_known`, `fto_locus$genes`, `fto_locus$ld` and `hg38_bands`. Positions must all come
+from the same genome build; these examples use GRCh38.
+
 ## Start with one line
 
 The package ships with real results for body mass index
@@ -235,17 +281,6 @@ supply the LD and the genes yourself. For LD triangles alone there is also
 [LDheatmap](https://cran.r-project.org/package=LDheatmap), and for interactive
 Manhattan and Q-Q plots
 [manhattanly](https://cran.r-project.org/package=manhattanly).
-
-## Use your own data
-
-You need a chromosome, a position and a p-value for each SNP. Common column
-names such as `BP`, `chrom` or `pvalue` are recognised. For others, say which is which:
-
-```r
-my_gwas <- validate_gwas(results, chr = "chromosome_id", p = "P_BOLT_LMM")
-```
-
-Optional columns: a SNP id, `gene` for labels and `trait` for rings.
 
 ## Change the look
 

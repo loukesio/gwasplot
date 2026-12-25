@@ -50,3 +50,8 @@
   when nothing will show it.
 * `thin_gwas()` no longer mixes up bins of neighbouring chromosomes for
   positions beyond 100 Mb.
+
+## Reading data
+
+* `validate_gwas()` now recognises files from REGENIE, SAIGE, BOLT-LMM and the GWAS
+  Catalog, and reads `LOG10P` columns when there is no p-value column.
