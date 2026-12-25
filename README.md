@@ -111,6 +111,52 @@ The dashed diagonal is what chance gives. λ is the genomic inflation factor, al
 available from `gwas_lambda()`. A Q-Q plot needs **every** p-value, so this figure
 uses the full study, not the thinned `gwas_bmi`.
 
+### Is my Q-Q plot good or bad?
+
+Compare it with these four. We simulated them, so we know the truth:
+
+```r
+gwas_qq(qq_examples, panels = TRUE, ymax = 8)
+```
+
+<img src="man/figures/qq-examples.png" width="640" alt="Four Q-Q plots. Good: dots follow the diagonal and only the tail rises, lambda 1.00. In between: dots leave the diagonal a little early, lambda 1.10. Inflated: the whole line rises from the start, lambda 2.23. Deflated: the whole line stays below the diagonal, lambda 0.45.">
+
+`ymax` cuts the axis, and SNPs beyond it become triangles. It shows the lower part of the
+curve, where inflation starts, that one huge locus would otherwise squash.
+
+| | What you see | What it means | What to do |
+|---|---|---|---|
+| **Good** | On the diagonal, then a tail that lifts off | Most SNPs do nothing and a few have a real effect | Go on to the Manhattan plot |
+| **In between** | Leaves the diagonal a little early. Easy to miss by eye; λ shows it | Many tiny real effects, **or** mild confounding. The plot cannot tell which | Check your covariates; LD score regression can separate the two |
+| **Inflated** | Leaves the diagonal from the start | Something affects every SNP: population structure, relatives, batch effects | Do not trust the hits. Add principal components or use a mixed model |
+| **Deflated** | Stays below the diagonal | The test is too strict, for example corrected twice | Check the model; you are missing real loci |
+
+In the inflated study **no SNP has any effect**, yet three pass 5 × 10⁻⁸. We mixed two
+populations and ignored it. After adjusting for population, λ falls from 2.23 to 1.00
+and all three disappear.
+
+### What is λ?
+
+λ asks whether the **middle SNP** of your study behaves as chance predicts. Most SNPs
+have no effect, so the middle one should have a p-value of 0.5.
+
+1. Take the median p-value.
+2. Turn it into a χ² statistic. A p-value of 0.5 gives 0.455.
+3. Divide by 0.455. The result is λ.
+
+| Study | Median p | Median χ² | λ = χ² / 0.455 |
+|---|--:|--:|--:|
+| Good | 0.500 | 0.455 | 1.00 |
+| In between | 0.478 | 0.502 | 1.10 |
+| Inflated | 0.314 | 1.014 | 2.23 |
+| Deflated | 0.651 | 0.205 | 0.45 |
+
+λ looks only at the middle, so a few strong loci do not change it. There is no fixed
+cut-off: with many tiny real effects, λ grows as the study gets larger. The body mass
+index study above has λ = 1.11 with up to 339,224 people. Read λ together with the shape
+of the plot. ([Devlin & Roeder 1999](https://doi.org/10.1111/j.0006-341x.1999.00997.x);
+[Bulik-Sullivan et al. 2015](https://doi.org/10.1038/ng.3211))
+
 ## Name the loci that matter
 
 `highlight_top()` chooses what to label. This is the code for the figure at the top:

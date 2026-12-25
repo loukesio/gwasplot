@@ -15,7 +15,9 @@ gwas_qq(
   point_size = 1.3,
   interactive = FALSE,
   title = NULL,
-  subtitle = NULL
+  subtitle = NULL,
+  panels = FALSE,
+  ymax = NULL
 )
 }
 \arguments{
@@ -45,6 +47,13 @@ gene, chromosome, position, p-value) and the plot is returned as an
 interactive \code{girafe} widget. Requires the \pkg{ggiraph} package.}
 
 \item{title, subtitle}{Optional plot title and subtitle.}
+
+\item{panels}{Logical; if \code{TRUE} and the data has several traits, draw one panel
+per trait, each with its own lambda, instead of one colour per trait.}
+
+\item{ymax}{Cut the y axis at this \eqn{-\log_{10}(P)}. Markers beyond it are drawn
+as triangles at the edge. One huge locus otherwise hides the lower part of the
+curve, which is where inflation shows. Lambda still uses every marker.}
 }
 \value{
 A \link[ggplot2:ggplot]{ggplot2::ggplot} object, or a \code{\link[ggiraph:girafe]{ggiraph::girafe()}} htmlwidget when
@@ -63,6 +72,9 @@ such as \link{gwas_bmi}, gives a wrong plot and a wrong lambda.
 \examples{
 gwas_qq(gwas_example)
 gwas_qq(gwas_multi)
+
+# What good and bad look like
+gwas_qq(qq_examples, panels = TRUE, ymax = 8)
 }
 \seealso{
 \code{\link[=gwas_lambda]{gwas_lambda()}}, \code{\link[=gwas_manhattan]{gwas_manhattan()}}

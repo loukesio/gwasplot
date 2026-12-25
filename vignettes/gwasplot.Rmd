@@ -80,6 +80,15 @@ gwas_qq(gwas_example)
 Use every tested marker. `gwas_bmi` is thinned by p-value, so `gwas_qq()` warns if
 you try it there.
 
+To learn what to look for, compare your plot with four simulated studies whose truth is
+known. In a good study only the tail leaves the diagonal. If the whole line lifts off,
+something affects every SNP, and the hits cannot be trusted. See `?qq_examples` for how
+each study was made and `?gwas_lambda` for how to read $\lambda$.
+
+```{r qq-examples, fig.width = 7, fig.height = 7}
+gwas_qq(qq_examples, panels = TRUE, ymax = 8)
+```
+
 ## Highlighting top markers
 
 `highlight_top()` bundles a selection rule that is shared by every plot *and*

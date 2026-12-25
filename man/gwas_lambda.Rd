@@ -14,12 +14,36 @@ A single number.
 }
 \description{
 The median chi-squared statistic of the study divided by its expected value
-under no association. Close to 1 is what chance gives. Higher values can
-come from population structure, but also from a highly polygenic trait in a
-large sample.
+under no association, 0.455 (Devlin and Roeder, 1999). It asks one question:
+is the \emph{middle} SNP of the study, which should show nothing, behaving as chance
+predicts?
 }
+\section{Reading lambda}{
+
+\itemize{
+\item \strong{Close to 1}: the middle SNP has a p-value near 0.5, as chance gives.
+\item \strong{Above 1}: p-values are smaller than expected across the genome. The cause can
+be a problem, such as population structure, relatedness or a batch effect. It
+can also be real: thousands of tiny effects in a large study. Lambda cannot tell
+these apart; LD score regression can help (Bulik-Sullivan et al., 2015).
+\item \strong{Below 1}: p-values are larger than expected. The test is too strict, for
+example because a correction was applied twice, and real loci are missed.
+}
+
+There is no universal cut-off, because lambda from real effects grows with the
+sample size. Always look at the shape of the Q-Q plot as well: see \link{qq_examples}.
+}
+
 \examples{
 gwas_lambda(gwas_example$P)
+}
+\references{
+Devlin B, Roeder K (1999). Genomic control for association studies.
+\emph{Biometrics} 55, 997-1004. \doi{10.1111/j.0006-341x.1999.00997.x}
+
+Bulik-Sullivan BK et al. (2015). LD Score regression distinguishes confounding
+from polygenicity in genome-wide association studies. \emph{Nature Genetics} 47,
+291-295. \doi{10.1038/ng.3211}
 }
 \seealso{
 \code{\link[=gwas_qq]{gwas_qq()}}

@@ -14,6 +14,7 @@ test_that("static plots draw only text that every device supports", {
     ggplot2::ggplotGrob(gwas_manhattan(gwas_bmi, known = bmi_known)),
     ggplot2::ggplotGrob(gwas_qq(gwas_example)),
     ggplot2::ggplotGrob(gwas_qq(gwas_multi)),
+    ggplot2::ggplotGrob(gwas_qq(qq_examples, panels = TRUE)),
     ggplot2::ggplotGrob(gwas_circular(gwas_multi, highlight = hl)),
     ggplot2::ggplotGrob(gwas_genes(fto_locus$genes)),
     ggplot2::ggplotGrob(gwas_ideogram(16, mark = c(53.7e6, 53.9e6))),

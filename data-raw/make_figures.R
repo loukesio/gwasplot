@@ -87,3 +87,9 @@ save_fig("zoom", width = 10, height = 7, gwas_zoom(
   title = "Three of the strongest loci for body mass index, up close",
   subtitle = "Each panel shows 400 kb on either side of the lead SNP"
 ))
+
+save_fig("qq-examples", width = 8, height = 8, gwas_qq(
+  qq_examples, panels = TRUE, ymax = 8,
+  title = "In a good study, only the tail leaves the line",
+  subtitle = "Four simulated studies. Coloured SNPs pass 5e-8; in the inflated study all of them are false"
+) + labs(caption = "Triangles lie above the cut at 8."))

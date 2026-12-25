@@ -84,3 +84,35 @@ test_that("the new plots can be interactive", {
   expect_s3_class(g, "girafe")
   expect_match(g$x$html, "with lead")
 })
+
+test_that("qq_examples behave as the documentation says", {
+  s <- split(qq_examples$P, qq_examples$trait)
+  lam <- vapply(s, gwas_lambda, numeric(1))
+  expect_equal(round(lam[c("Good", "In between", "Inflated", "Deflated")], 2),
+               c(Good = 1, `In between` = 1.10, Inflated = 2.23, Deflated = 0.45))
+  expect_equal(sum(s$Inflated < 5e-8), 3)
+  expect_equal(sum(s$Deflated < 5e-8), 0)
+})
+
+test_that("gwas_qq draws one panel per trait", {
+  p <- gwas_qq(qq_examples, panels = TRUE)
+  b <- ggplot2::ggplot_build(p)
+  expect_equal(nrow(b$layout$layout), 4)
+  expect_equal(as.character(b$layout$layout$trait), unique(qq_examples$trait))
+  expect_no_error(ggplot2::ggplotGrob(gwas_qq(gwas_example, panels = TRUE)))
+  skip_if_not_installed("ggiraph")
+  expect_s3_class(gwas_qq(gwas_multi, panels = TRUE, interactive = TRUE), "girafe")
+})
+
+test_that("ymax cuts a Q-Q plot without losing markers", {
+  count <- function(p) sum(vapply(p$layers, function(l) {
+    if (inherits(l$geom, "GeomPoint")) nrow(l$data) else 0L
+  }, integer(1)))
+  full <- gwas_qq(gwas_example)
+  cut <- gwas_qq(gwas_example, ymax = 6)
+  expect_equal(count(cut), count(full))
+  expect_lte(max(ggplot2::layer_data(cut, length(cut$layers))$y), 6)
+  expect_no_error(ggplot2::ggplotGrob(gwas_qq(gwas_multi, ymax = 6)))
+  expect_no_error(ggplot2::ggplotGrob(gwas_qq(gwas_example, ymax = 6, threshold = NULL)))
+  expect_error(gwas_qq(gwas_example, ymax = 0), "positive")
+})

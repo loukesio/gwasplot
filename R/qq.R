@@ -1,9 +1,29 @@
 #' Genomic inflation factor
 #'
 #' The median chi-squared statistic of the study divided by its expected value
-#' under no association. Close to 1 is what chance gives. Higher values can
-#' come from population structure, but also from a highly polygenic trait in a
-#' large sample.
+#' under no association, 0.455 (Devlin and Roeder, 1999). It asks one question:
+#' is the *middle* SNP of the study, which should show nothing, behaving as chance
+#' predicts?
+#'
+#' @section Reading lambda:
+#' * **Close to 1**: the middle SNP has a p-value near 0.5, as chance gives.
+#' * **Above 1**: p-values are smaller than expected across the genome. The cause can
+#'   be a problem, such as population structure, relatedness or a batch effect. It
+#'   can also be real: thousands of tiny effects in a large study. Lambda cannot tell
+#'   these apart; LD score regression can help (Bulik-Sullivan et al., 2015).
+#' * **Below 1**: p-values are larger than expected. The test is too strict, for
+#'   example because a correction was applied twice, and real loci are missed.
+#'
+#' There is no universal cut-off, because lambda from real effects grows with the
+#' sample size. Always look at the shape of the Q-Q plot as well: see [qq_examples].
+#'
+#' @references
+#' Devlin B, Roeder K (1999). Genomic control for association studies.
+#' *Biometrics* 55, 997-1004. \doi{10.1111/j.0006-341x.1999.00997.x}
+#'
+#' Bulik-Sullivan BK et al. (2015). LD Score regression distinguishes confounding
+#' from polygenicity in genome-wide association studies. *Nature Genetics* 47,
+#' 291-295. \doi{10.1038/ng.3211}
 #'
 #' @param p Numeric vector of p-values from *all* tested markers.
 #' @return A single number.
@@ -59,6 +79,11 @@ gwas_lambda <- function(p) {
 #' @param colors Colours for the traits when the data has a `trait` column with
 #'   more than one trait. Each trait is then one colour throughout.
 #' @param point_size Size of the points.
+#' @param panels Logical; if `TRUE` and the data has several traits, draw one panel
+#'   per trait, each with its own lambda, instead of one colour per trait.
+#' @param ymax Cut the y axis at this \eqn{-\log_{10}(P)}. Markers beyond it are drawn
+#'   as triangles at the edge. One huge locus otherwise hides the lower part of the
+#'   curve, which is where inflation shows. Lambda still uses every marker.
 #'
 #' @return A [ggplot2::ggplot] object, or a [ggiraph::girafe()] htmlwidget when
 #'   `interactive = TRUE`.
@@ -68,6 +93,9 @@ gwas_lambda <- function(p) {
 #' @examples
 #' gwas_qq(gwas_example)
 #' gwas_qq(gwas_multi)
+#'
+#' # What good and bad look like
+#' gwas_qq(qq_examples, panels = TRUE, ymax = 8)
 gwas_qq <- function(data,
                     threshold = 5e-8,
                     ci = 0.95,
@@ -78,10 +106,16 @@ gwas_qq <- function(data,
                     point_size = 1.3,
                     interactive = FALSE,
                     title = NULL,
-                    subtitle = NULL) {
+                    subtitle = NULL,
+                    panels = FALSE,
+                    ymax = NULL) {
   if (!is.null(attr(data, "thinned_from"))) {
     warning("This table was thinned by p-value, so its Q-Q plot and lambda ",
             "are not valid. Use the full results.", call. = FALSE)
+  }
+  if (!is.null(ymax) && (!is.numeric(ymax) || length(ymax) != 1 ||
+                         is.na(ymax) || ymax <= 0)) {
+    stop("`ymax` must be one positive number.", call. = FALSE)
   }
   data <- validate_gwas(data)
   traits <- if ("trait" %in% names(data)) unique(data$trait) else NULL
@@ -89,13 +123,22 @@ gwas_qq <- function(data,
   sets <- if (multi) split(data, factor(data$trait, traits)) else list(data)
 
   pts <- do.call(rbind, lapply(sets, .qq_points, ci = ci %||% 0.95))
+  pts$over <- if (is.null(ymax)) FALSE else pts$observed > ymax
+  if (!is.null(ymax)) {
+    pts$observed <- pmin(pts$observed, ymax)
+    pts$upper <- pmin(pts$upper, ymax)
+    pts$lower <- pmin(pts$lower, ymax)
+  }
   if (interactive) pts$.tooltip <- .tooltip_text(pts)
   lam <- vapply(sets, function(d) gwas_lambda(d$P), numeric(1))
+
+  panels <- isTRUE(panels) && multi
+  if (panels) pts$trait <- factor(pts$trait, traits)
 
   p <- ggplot2::ggplot(pts, ggplot2::aes(.data$expected, .data$observed))
   if (!is.null(ci)) {
     # Traits of one study share a marker count, so one band is enough.
-    band <- if (multi) pts[pts$trait == traits[1], ] else pts
+    band <- if (multi && !panels) pts[pts$trait == traits[1], ] else pts
     p <- p + ggplot2::geom_ribbon(
       data = band,
       ggplot2::aes(ymin = .data$lower, ymax = .data$upper), fill = "#EFEDEE"
@@ -106,7 +149,7 @@ gwas_qq <- function(data,
                                 colour = .gwasplot_pal$muted)
 
   hover <- ggplot2::aes(tooltip = .data$.tooltip, data_id = .data$SNP)
-  if (multi) {
+  if (multi && !panels) {
     cols <- rep(colors %||% .trait_pal, length.out = length(traits))
     pts$trait <- factor(pts$trait, traits)
     aes_trait <- hover
@@ -118,21 +161,35 @@ gwas_qq <- function(data,
       traits
     }
     p <- p +
-      .point_geom(interactive, aes_trait, data = pts, size = point_size) +
+      .point_geom(interactive, aes_trait, data = pts[!pts$over, ],
+                  size = point_size) +
       ggplot2::scale_colour_manual(values = stats::setNames(cols, traits),
                                    labels = labs, name = NULL)
   } else {
-    if (lambda && is.null(subtitle)) {
+    if (lambda && is.null(subtitle) && !panels) {
       # Plotmath, because the default PDF device has no Greek letters in text.
       subtitle <- bquote(lambda == .(sprintf("%.2f", lam)) * ", " *
                            .(format(nrow(data), big.mark = ",")) * " markers")
     }
     sig <- if (is.null(threshold)) FALSE else pts$P < threshold
-    p <- p + .point_geom(interactive, hover, data = pts[!sig, ],
+    p <- p + .point_geom(interactive, hover, data = pts[!sig & !pts$over, ],
                          colour = color, size = point_size)
     if (any(sig)) {
-      p <- p + .point_geom(interactive, hover, data = pts[sig, ],
+      p <- p + .point_geom(interactive, hover, data = pts[sig & !pts$over, ],
                            colour = significant_color, size = point_size * 1.15)
+    }
+  }
+
+  if (any(pts$over)) {
+    over <- pts[pts$over, ]
+    p <- p + if (multi && !panels) {
+      .point_geom(interactive, aes_trait, data = over, shape = 17,
+                  size = point_size * 1.4)
+    } else {
+      hit <- !is.null(threshold) & over$P < (threshold %||% 0)
+      .point_geom(interactive, hover, data = over, shape = 17,
+                  size = point_size * 1.4,
+                  colour = ifelse(hit, significant_color, color))
     }
   }
 
@@ -146,11 +203,28 @@ gwas_qq <- function(data,
                   y = expression("Observed " * -log[10](italic(P))),
                   title = title, subtitle = subtitle) +
     theme_gwasplot()
-  if (multi) {
+  if (panels) {
+    p <- p + ggplot2::facet_wrap(ggplot2::vars(.data$trait), axes = "all") +
+      ggplot2::theme(strip.background = ggplot2::element_blank(),
+                     panel.spacing = ggplot2::unit(1.4, "lines"),
+                     strip.text = ggplot2::element_text(
+        face = "bold", hjust = 0, size = ggplot2::rel(1.2),
+        colour = .gwasplot_pal$ink))
+    if (lambda) {
+      text <- data.frame(trait = factor(traits, traits),
+                         lab = sprintf("lambda == '%.2f'", lam))
+      p <- p + ggplot2::geom_text(
+        data = text, ggplot2::aes(x = 0, y = Inf, label = .data$lab),
+        parse = TRUE, hjust = -0.15, vjust = 1.4, size = 4.4,
+        colour = .gwasplot_pal$ink, family = getOption("gwasplot.family", "")
+      )
+    }
+  } else if (multi) {
     p <- p + ggplot2::theme(
       legend.position = "inside", legend.position.inside = c(0.02, 0.98),
       legend.justification = c(0, 1)
     )
   }
-  .as_girafe(p, interactive, width_svg = 5.5, height_svg = 5.5)
+  side <- if (panels) 8 else 5.5
+  .as_girafe(p, interactive, width_svg = side, height_svg = side)
 }

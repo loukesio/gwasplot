@@ -3,7 +3,10 @@
 ## New plots
 
 * `gwas_qq()` draws a Q-Q plot with a confidence band and the genomic inflation
-  factor, which `gwas_lambda()` also returns on its own.
+  factor, which `gwas_lambda()` also returns on its own. `panels = TRUE` gives each
+  trait its own panel, and `ymax` cuts the axis to show where inflation starts.
+* New dataset `qq_examples`: four simulated studies that show what good, in-between
+  and bad Q-Q plots look like.
 * `gwas_genes()` draws a gene track with exons and direction.
 * `gwas_ld()` draws a triangle heat map of linkage disequilibrium, and `ld_r2()`
   computes r2 from genotypes.
