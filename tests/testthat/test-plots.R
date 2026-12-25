@@ -89,3 +89,23 @@ test_that("ymax works with known loci, no threshold, raster and widgets", {
   expect_s3_class(gwas_manhattan(gwas_example, ymax = 9, interactive = TRUE),
                   "girafe")
 })
+
+test_that("plots of clean data give no warnings", {
+  hl <- highlight_top(genes = "FTO")
+  win <- c(53.7e6, 53.85e6)
+  expect_no_warning({
+    gwas_manhattan(gwas_bmi, highlight = hl)
+    gwas_manhattan(gwas_bmi, known = bmi_known, highlight = hl, label_by = "both")
+    gwas_chromosome(gwas_bmi, 16, highlight = hl)
+    gwas_circular(gwas_bmi, highlight = hl)
+    gwas_ideogram(16)
+    gwas_genes(fto_locus$genes)
+    gwas_qq(gwas_example)
+  })
+  skip_if_not_installed("patchwork")
+  expect_no_warning(suppressMessages({
+    gwas_zoom(gwas_bmi)
+    gwas_locus(fto_locus$gwas, 16, win, genes = fto_locus$genes,
+               ld = fto_locus$ld, bands = hg38_bands, genome = gwas_bmi)
+  }))
+})

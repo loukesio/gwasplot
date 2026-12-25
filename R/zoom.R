@@ -82,7 +82,7 @@ gwas_zoom <- function(data, highlight = 3, flank = 4e5, threshold = 5e-8,
                                heights = c(1.5, 0.45, 1.8)) +
     patchwork::plot_annotation(title = title, subtitle = subtitle,
                                theme = theme_gwasplot())
-  .as_girafe(out, interactive, width_svg = 10, height_svg = 7)
+  .as_girafe(out, interactive, width_svg = 7.5, height_svg = 7)
 }
 
 .zoom_panel <- function(snps, leads, slot, ticks, full, threshold, interactive) {

@@ -72,9 +72,14 @@
   data
 }
 
+# The `.over` flag, FALSE for data that never went through .cap_y().
+.is_over <- function(data) {
+  if (".over" %in% names(data)) data$.over else rep(FALSE, nrow(data))
+}
+
 # Point shapes: a triangle for markers beyond the cut, else a dot.
 .dot_shape <- function(data, ring = FALSE) {
-  over <- data$.over %||% rep(FALSE, nrow(data))
+  over <- .is_over(data)
   if (ring) ifelse(over, 24, 21) else ifelse(over, 17, 19)
 }
 
@@ -96,7 +101,7 @@
 
 # A marker beyond the cut gets its real -log10(P) in the label.
 .add_true_height <- function(text, hits) {
-  over <- hits$.over %||% rep(FALSE, nrow(hits))
+  over <- .is_over(hits)
   ifelse(over, sprintf("%s (%.0f)", text, -log10(hits$P)), text)
 }
 

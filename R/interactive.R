@@ -71,7 +71,7 @@
         css = paste0("background:#fff;color:#25232A;padding:7px 10px;",
                      "border:1px solid #DAD7D5;",
                      "box-shadow:0 2px 6px rgba(0,0,0,.12);",
-                     "border-radius:4px;font-size:11px;font-family:sans-serif;"),
+                     "border-radius:4px;font-size:14px;line-height:1.35;font-family:sans-serif;"),
         opacity = 0.95
       ),
       ggiraph::opts_zoom(min = 1, max = 6)

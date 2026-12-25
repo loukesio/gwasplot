@@ -186,5 +186,5 @@ gwas_manhattan <- function(data,
     )
   }
 
-  .as_girafe(p, plan$return_girafe, width_svg = 10, height_svg = 5)
+  .as_girafe(p, plan$return_girafe, width_svg = 7.5, height_svg = 4.6)
 }

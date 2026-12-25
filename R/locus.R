@@ -132,7 +132,7 @@ gwas_locus <- function(data, chr, xlim = NULL, genes = NULL, ld = NULL,
   out <- patchwork::wrap_plots(panels, ncol = 1, heights = heights) +
     patchwork::plot_annotation(title = title, subtitle = subtitle,
                                theme = theme_gwasplot())
-  .as_girafe(out, interactive, width_svg = 9, height_svg = 1 + sum(heights) * 1.25)
+  .as_girafe(out, interactive, width_svg = 7.5, height_svg = 1 + sum(heights) * 1.15)
 }
 
 # Rows on chromosome `chr`, with or without a "chr" prefix on either side.

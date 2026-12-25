@@ -315,10 +315,8 @@ For other species, one row per chromosome with its length is enough:
 |---|--:|--:|
 | 4 | 0 | 250000000 |
 
-### Hover across panels
-
-Add `interactive = TRUE` and the panels answer each other: hover a SNP and its line
-to the LD triangle lights up too.
+Add `interactive = TRUE` and the panels answer each other; see
+[Hover for details](#hover-for-details).
 
 ## Zoom into several loci at once
 
@@ -432,7 +430,14 @@ gwas_locus(fto_locus$gwas, chr = 16, ld = fto_locus$ld, interactive = TRUE)
 gwas_manhattan(my_gwas, big_data = TRUE, interactive = TRUE)
 ```
 
-Try the interactive plots in the
+![A mouse moves over the Manhattan plot. A box with the gene, SNP, position and p-value opens at TMEM18, GNPDA2, FTO and MC4R.](man/figures/interactive-manhattan.gif)
+
+In `gwas_locus()`, the panels answer each other. Hover a SNP, and its line to the LD
+triangle lights up too:
+
+![A mouse moves over three SNPs near FTO. Each opens a box with its p-value and its LD with the lead SNP, and its line down to the LD triangle turns black.](man/figures/interactive-locus.gif)
+
+Try the interactive plots yourself in the
 [Get started guide](https://loukesio.github.io/gwasplot/articles/gwasplot.html).
 
 ## How it compares

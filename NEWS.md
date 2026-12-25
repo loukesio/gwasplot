@@ -14,7 +14,7 @@
   one axis. SNPs are coloured by their LD with the lead SNP.
 * `gwas_ideogram()` draws a chromosome with its bands and marks a locus. In
   `gwas_locus()`, `bands = hg38_bands` adds it between the genome and the SNPs.
-* These plots can be interactive. In `gwas_locus()`, hovering a SNP also lights up
+* These plots can be interactive, with larger text and tooltips than before. In `gwas_locus()`, hovering a SNP also lights up
   its line to the LD triangle.
 * `gwas_zoom()` opens several peaks at once: a shaded wedge leads from each peak to
   its own panel below the genome.
